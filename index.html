@@ -1,0 +1,3099 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MAGI SYSTEM" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>NERV // MAGI SUPERCOMPUTER SYSTEM</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='24' fill='%23000000'/%3E%3Crect x='10' y='10' width='160' height='160' rx='16' fill='none' stroke='%23ff7a00' stroke-width='6'/%3E%3Cline x1='24' y1='42' x2='156' y2='42' stroke='%231f8f5f' stroke-width='4'/%3E%3Cline x1='24' y1='138' x2='156' y2='138' stroke='%231f8f5f' stroke-width='4'/%3E%3Ctext x='90' y='108' text-anchor='middle' fill='%23ff7a00' font-family='serif' font-weight='900' font-size='54' letter-spacing='2'%3EMAGI%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='24' fill='%23000000'/%3E%3Crect x='10' y='10' width='160' height='160' rx='16' fill='none' stroke='%23ff7a00' stroke-width='6'/%3E%3Cline x1='24' y1='42' x2='156' y2='42' stroke='%231f8f5f' stroke-width='4'/%3E%3Cline x1='24' y1='138' x2='156' y2='138' stroke='%231f8f5f' stroke-width='4'/%3E%3Ctext x='90' y='108' text-anchor='middle' fill='%23ff7a00' font-family='serif' font-weight='900' font-size='54' letter-spacing='2'%3EMAGI%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --eva-bg: #000000;
+      --eva-orange: #ff7a00;
+      --eva-orange-dim: #9e4800;
+      --eva-green: #1f8f5f;
+      --eva-blue: #49b0db;
+      --eva-red: #c61212;
+      --eva-gold: #e5c85c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #030201;
+      color: var(--eva-orange);
+      font-family: "Noto Serif TC", "Songti TC", "PMingLiU", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    /* Subtle dark orange-black diagonal caution background matching reference image */
+    .eva-caution-bg {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #000000,
+        #000000 12px,
+        #150a02 12px,
+        #150a02 24px
+      );
+    }
+
+    .font-mono-tech {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .font-eva-serif {
+      font-family: "Noto Serif TC", "Songti TC", "PMingLiU", "Times New Roman", serif;
+    }
+
+    /* Subtle CRT scanline overlay */
+    .crt-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    /* MAGI SVG Polygon & Color-Block Mosaic */
+    .magi-poly-bg {
+      fill: #49b0db;
+      transition: fill 0.35s ease;
+      cursor: pointer;
+    }
+
+    .magi-poly {
+      fill: transparent;
+      stroke: #ff7a00;
+      stroke-width: 2;
+      transition: stroke 0.25s ease, filter 0.25s ease;
+      cursor: pointer;
+    }
+
+    .magi-cell {
+      fill: #49b0db;
+      stroke: #49b0db;
+      stroke-width: 1.2;
+      transition: fill 0.12s linear, stroke 0.22s ease;
+      pointer-events: none;
+    }
+
+    .magi-cell.cell-idle {
+      fill: #49b0db;
+      stroke: #49b0db;
+    }
+
+    .magi-cell.cell-blue {
+      fill: #49b0db;
+      stroke: #0c2633;
+    }
+
+    .magi-cell.cell-red {
+      fill: #c61212;
+      stroke: #240404;
+    }
+
+    .magi-cell.cell-void {
+      fill: #050505;
+      stroke: #000000;
+    }
+
+    .magi-cell.cell-approve {
+      fill: #49b0db;
+      stroke: #1e6280;
+    }
+
+    .magi-cell.cell-approve-hot {
+      fill: #050505;
+      stroke: #6fd3ff;
+    }
+
+    .magi-cell.cell-reject {
+      fill: #c61212;
+      stroke: #5c0909;
+    }
+
+    .magi-cell.cell-reject-hot {
+      fill: #050505;
+      stroke: #ff3b3b;
+    }
+
+    .magi-node-idle .magi-poly-bg,
+    .magi-node-approve .magi-poly-bg {
+      fill: #49b0db;
+    }
+
+    .magi-node-thinking .magi-poly-bg {
+      fill: #080808;
+    }
+
+    .magi-node-reject .magi-poly-bg {
+      fill: #c61212;
+    }
+
+    .magi-node-approve .magi-cell.cell-approve {
+      stroke: #49b0db;
+    }
+
+    .magi-node-reject .magi-cell.cell-reject {
+      stroke: #c61212;
+    }
+
+    .magi-node-selected .magi-poly {
+      stroke: #ffffff;
+      stroke-width: 3.5;
+    }
+
+    .magi-unit-title {
+      font-family: "Helvetica Neue", Arial, ui-sans-serif, system-ui, sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+    }
+
+    @keyframes blinkFast {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.22; }
+    }
+
+    .animate-eva-blink {
+      animation: blinkFast 0.55s infinite;
+    }
+
+    @keyframes magiPolyFlash {
+      0%, 49% {
+        fill: rgba(255, 122, 0, 0.82);
+        stroke: #ffd000;
+        filter: drop-shadow(0 0 14px rgba(255, 140, 0, 0.95));
+      }
+      50%, 100% {
+        fill: rgba(255, 122, 0, 0.14);
+        stroke: #ff7a00;
+        filter: drop-shadow(0 0 2px rgba(255, 122, 0, 0.25));
+      }
+    }
+
+    @keyframes magiTextContrast {
+      0%, 49% { fill: #050505; }
+      50%, 100% { fill: #ff9e00; }
+    }
+
+    #magi-center-trigger {
+      cursor: default;
+    }
+
+    #magi-center-poly {
+      fill: transparent;
+      stroke: transparent;
+      stroke-width: 2.2;
+      transition: fill 0.15s ease, stroke 0.15s ease;
+    }
+
+    #magi-center-trigger.magi-ready-blink {
+      cursor: pointer;
+    }
+
+    #magi-center-trigger.magi-ready-blink #magi-center-poly {
+      animation: magiPolyFlash 0.65s infinite;
+    }
+
+    #magi-center-trigger.magi-ready-blink #magi-center-text {
+      animation: magiTextContrast 0.65s infinite;
+    }
+
+    #magi-center-trigger.magi-ready-blink #magi-trigger-hint {
+      opacity: 0.95;
+      animation: magiTextContrast 0.65s infinite;
+    }
+
+    @keyframes nervBgAlert {
+      0%, 49% { background-color: #2b0400; }
+      50%, 100% { background-color: #030100; }
+    }
+
+    @keyframes nervFrameAlert {
+      0%, 49% {
+        border-color: #ff2b2b;
+        box-shadow: 0 0 42px rgba(255, 30, 0, 0.48), inset 0 0 28px rgba(255, 30, 0, 0.22);
+      }
+      50%, 100% {
+        border-color: #ff7a00;
+        box-shadow: 0 0 14px rgba(255, 100, 0, 0.12), inset 0 0 6px rgba(255, 100, 0, 0.05);
+      }
+    }
+
+    @keyframes nervSvgBgAlert {
+      0%, 49% { fill: #1c0300; }
+      50%, 100% { fill: #000000; }
+    }
+
+    body.deliberating-alert {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(0, 0, 0, 0.72),
+        rgba(0, 0, 0, 0.72) 12px,
+        rgba(180, 18, 0, 0.28) 12px,
+        rgba(180, 18, 0, 0.28) 24px
+      );
+      animation: nervBgAlert 0.55s infinite;
+    }
+
+    body.deliberating-alert #main-terminal {
+      animation: nervFrameAlert 0.55s infinite;
+    }
+
+    body.deliberating-alert #svg-bg-rect {
+      animation: nervSvgBgAlert 0.55s infinite;
+    }
+
+    @keyframes evaStampSlam {
+      0% { transform: scale(1.55) rotate(-3deg); opacity: 0; }
+      65% { transform: scale(0.95) rotate(0.5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .eva-stamp-slam {
+      animation: evaStampSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes reversalFlash {
+      0%, 100% { box-shadow: inset 0 0 0 rgba(255, 30, 30, 0); }
+      50% { box-shadow: inset 0 0 65px rgba(255, 30, 30, 0.85); }
+    }
+
+    .eva-reversal-flash {
+      animation: reversalFlash 0.22s ease 3;
+    }
+
+    .eva-stripe-red {
+      background: repeating-linear-gradient(-45deg, #d81b1b, #d81b1b 10px, #050505 10px, #050505 20px);
+    }
+
+    .eva-stripe-blue {
+      background: repeating-linear-gradient(-45deg, #49b0db, #49b0db 10px, #050505 10px, #050505 20px);
+    }
+
+    .nerv-badge-img {
+      mix-blend-mode: screen;
+      object-fit: contain;
+    }
+
+    /* Terminal Input Styling matching Reference Bottom Bar */
+    .magi-input {
+      background: #000000;
+      border: 1px solid #a84e00;
+      color: #ff8c1a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .magi-input:focus {
+      border-color: #ff8c1a;
+      box-shadow: 0 0 8px rgba(255, 122, 0, 0.35);
+    }
+    .magi-input::placeholder {
+      color: rgba(255, 122, 0, 0.4);
+    }
+
+    .hud-border {
+      border: 1px solid rgba(255, 122, 0, 0.65);
+    }
+
+    .hud-btn {
+      border: 1px solid rgba(255, 122, 0, 0.7);
+      background: rgba(255, 122, 0, 0.08);
+      color: #ff9429;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .hud-btn:hover {
+      background: rgba(255, 122, 0, 0.24);
+      color: #fff;
+    }
+
+    /* Outer NERV Organizational & Power Supply Accents */
+    .eva-power-slashes {
+      background: repeating-linear-gradient(
+        -55deg,
+        #ff7a00,
+        #ff7a00 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+
+    .eva-secret-pill {
+      border: 1.5px solid #ff7a00;
+      border-radius: 4px;
+      color: #ff7a00;
+      padding: 0 5px;
+      line-height: 1.25;
+      font-weight: 900;
+    }
+
+    .power-seg {
+      width: 5px;
+      height: 10px;
+      background: #ff7a00;
+      transition: opacity 0.3s ease, background-color 0.3s ease;
+    }
+    .power-seg.seg-off {
+      background: #2e1500;
+      opacity: 0.45;
+    }
+    .power-seg.seg-low {
+      background: #ff2b2b;
+    }
+
+    /* Compact Home-Screen Widget Mode (?widget=1) — Strictly Zero-Clip Fit */
+    body.widget-mode {
+      background-image: none;
+      background-color: #000000;
+      overflow: hidden;
+      height: 100dvh;
+    }
+    body.widget-mode #app-shell {
+      max-width: 100%;
+      width: 100%;
+      height: 100dvh;
+      min-height: 0;
+      padding: 2px;
+      gap: 0;
+      justify-content: stretch;
+      overflow: hidden;
+    }
+    body.widget-mode #main-terminal {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      padding: 3px;
+      gap: 3px;
+      overflow: hidden;
+    }
+    body.widget-mode #nerv-top-bar {
+      padding: 1px 4px;
+      font-size: 9px;
+      gap: 4px;
+    }
+    body.widget-mode #nerv-top-bar .hide-in-widget {
+      display: none !important;
+    }
+    body.widget-mode #magi-monitor-wrap {
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      overflow: hidden;
+    }
+    body.widget-mode #magi-svg {
+      width: 100% !important;
+      height: 100% !important;
+      min-width: 100%;
+      min-height: 0;
+      max-width: none !important;
+      max-height: none !important;
+      display: block;
+    }
+
+    /* Portrait Phone Fix: Hug MAGI aspect ratio tightly so there is ZERO giant black void above/below! */
+    @media (max-aspect-ratio: 4/3) {
+      #app-shell {
+        justify-content: flex-start !important;
+        padding-top: 8px;
+      }
+      body.widget-mode {
+        overflow-y: auto;
+        height: auto;
+        min-height: 100dvh;
+      }
+      body.widget-mode #app-shell {
+        height: auto !important;
+        min-height: 0 !important;
+        padding: 6px 4px;
+        justify-content: flex-start !important;
+      }
+      body.widget-mode #main-terminal {
+        flex: 0 0 auto !important;
+        height: auto !important;
+        padding: 4px;
+        gap: 4px;
+      }
+      body.widget-mode #magi-monitor-wrap {
+        flex: 0 0 auto !important;
+        height: auto !important;
+        display: block !important;
+      }
+      body.widget-mode #magi-svg {
+        width: 100% !important;
+        height: auto !important;
+        aspect-ratio: 960 / 470 !important;
+      }
+    }
+    body.widget-mode #bottom-controls {
+      flex-shrink: 0;
+      padding-top: 0;
+      gap: 2px;
+    }
+    body.widget-mode #row-access-code,
+    body.widget-mode #control-strip,
+    body.widget-mode #nerv-footer-strip {
+      display: none !important;
+    }
+    body.widget-mode #btn-exit-widget {
+      display: inline-flex !important;
+      padding: 2px 6px;
+      font-size: 11px;
+    }
+    body.widget-mode #question-label {
+      display: none;
+    }
+    body.widget-mode #question-input {
+      font-size: 12px;
+      padding: 3px 6px;
+      min-height: 26px;
+    }
+    body.widget-mode #magi-monitor-wrap {
+      cursor: text;
+    }
+    @keyframes inputFocusPulse {
+      0% { box-shadow: 0 0 0 2px rgba(255, 148, 41, 0.95); border-color: #ffd000; }
+      100% { box-shadow: 0 0 8px rgba(255, 122, 0, 0.35); border-color: #ff8c1a; }
+    }
+    .input-focus-pulse {
+      animation: inputFocusPulse 0.45s ease-out;
+    }
+    body.widget-mode #btn-execute {
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+    body.widget-mode #verdict-stamp-card {
+      max-width: 88%;
+    }
+    body.widget-mode #verdict-stamp-title {
+      font-size: 1.75rem;
+      letter-spacing: 0.14em;
+    }
+    body.widget-mode #verdict-stripe-top,
+    body.widget-mode #verdict-stripe-bot {
+      height: 8px;
+    }
+    body.widget-mode #report-panel {
+      position: fixed;
+      inset: 3px;
+      z-index: 45;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.97);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.95);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070503; }
+    ::-webkit-scrollbar-thumb { background: #6b3200; }
+    ::-webkit-scrollbar-thumb:hover { background: #ff7a00; }
+  </style>
+</head>
+<body class="eva-caution-bg selection:bg-orange-600 selection:text-black">
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <!-- Toast Container (Always above modals) -->
+  <div id="toast-container" class="fixed top-3 right-3 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <div id="app-shell" class="relative z-10 max-w-6xl mx-auto p-2 sm:p-3.5 flex flex-col gap-3 min-h-dvh justify-center">
+
+    <!-- Main Outer Orange Terminal Frame (1:1 Reference Layout + NERV Power & Org HUD) -->
+    <main id="main-terminal" class="bg-black border border-[#ff7a00] p-2 sm:p-3 shadow-[0_0_32px_rgba(255,100,0,0.12)] flex flex-col gap-1.5 sm:gap-2">
+
+      <!-- Outer Top Decoration: NERV Organization & Live Power Supply Bar -->
+      <header id="nerv-top-bar" class="flex items-center justify-between gap-1.5 sm:gap-2 px-1 sm:px-1.5 py-1 border-b border-orange-700/60 bg-[#080401] font-mono-tech text-[10px] sm:text-xs select-none overflow-hidden">
+        <!-- Left: NERV Org & TOP SECRET Stamp -->
+        <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+          <img src="data:image/png;base64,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" alt="NERV" class="w-4 h-4 sm:w-6 sm:h-6 nerv-badge-img shrink-0" />
+          <span class="font-eva-serif font-black text-[#ff7a00] text-[10px] sm:text-xs tracking-wide whitespace-nowrap">特務機關 NERV</span>
+          <span class="eva-secret-pill font-eva-serif text-[9px] sm:text-[11px] whitespace-nowrap">超機密</span>
+          <span class="hide-in-widget hidden md:inline text-[10px] text-orange-500/75 tracking-widest truncate">TOKYO-3 // CENTRAL DOGMA MAGI-01</span>
+        </div>
+
+        <!-- Right: Power Supply Module (電力充足 + Live Battery Gauge) -->
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+          <span class="hide-in-widget hidden sm:inline text-[10px] text-orange-400/80" id="power-source-label">EXTERNAL</span>
+          <div class="flex items-center gap-1 border border-[#ff7a00]/80 px-1 sm:px-1.5 py-0.5 bg-black">
+            <span class="eva-power-slashes w-2 h-2.5 sm:w-3 sm:h-3 shrink-0"></span>
+            <span id="power-status-text" class="font-eva-serif font-black text-[#ff7a00] text-[9px] sm:text-xs tracking-wider whitespace-nowrap">電力充足</span>
+            <span class="eva-power-slashes w-2 h-2.5 sm:w-3 sm:h-3 shrink-0"></span>
+          </div>
+          <div id="power-gauge" class="hide-in-widget hidden sm:flex items-center gap-0.5" title="電源供給狀態">
+            <span class="power-seg"></span>
+            <span class="power-seg"></span>
+            <span class="power-seg"></span>
+            <span class="power-seg"></span>
+            <span class="power-seg"></span>
+          </div>
+          <span id="power-pct" class="font-mono-tech font-bold text-[#ff9429] text-[10px] sm:text-xs tabular-nums">100%</span>
+        </div>
+      </header>
+
+      <!-- Inner Orange Box: Pure MAGI Monitor Display -->
+      <section id="magi-monitor-wrap" class="border border-[#ff7a00] bg-black relative overflow-hidden">
+        <svg id="magi-svg" viewBox="0 0 960 470" preserveAspectRatio="xMidYMid meet" class="w-full aspect-[960/470] block bg-black select-none" role="img" aria-label="MAGI 三核心決策系統畫面">
+          <defs>
+            <clipPath id="clip-balthasar">
+              <polygon points="334,14 626,14 626,214 554,268 406,268 334,214" />
+            </clipPath>
+            <clipPath id="clip-casper">
+              <polygon points="22,218 278,218 406,314 406,454 22,454" />
+            </clipPath>
+            <clipPath id="clip-melchior">
+              <polygon points="682,218 938,218 938,454 554,454 554,314" />
+            </clipPath>
+          </defs>
+
+          <!-- Background -->
+          <rect id="svg-bg-rect" x="0" y="0" width="960" height="470" fill="#000000" />
+
+          <!-- ==================== TOP-LEFT: 質問 (Exact Symmetrical Double Green Bars) ==================== -->
+          <g>
+            <!-- Upper Double Green Bar -->
+            <rect x="10" y="18" width="318" height="4" fill="none" stroke="#1f8f5f" stroke-width="1.4" />
+            <line x1="10" y1="25" x2="328" y2="25" stroke="#1f8f5f" stroke-width="1.2" />
+
+            <!-- Wide Bold Orange Top-Left Header: 提訴 (idle/voting) -> 質問 (final) -->
+            <g id="svg-header-left" transform="translate(169, 82) scale(1.65, 1)">
+              <text id="hdr-left-1" x="-38" y="0" text-anchor="middle" fill="#ff7a00" stroke="#ff7a00" stroke-width="1.1" class="font-eva-serif" font-size="50" font-weight="900">提</text>
+              <text id="hdr-left-2" x="38" y="0" text-anchor="middle" fill="#ff7a00" stroke="#ff7a00" stroke-width="1.1" class="font-eva-serif" font-size="50" font-weight="900">訴</text>
+            </g>
+
+            <!-- Lower Double Green Bar -->
+            <rect x="10" y="96" width="318" height="4" fill="none" stroke="#1f8f5f" stroke-width="1.4" />
+            <line x1="10" y1="104" x2="328" y2="104" stroke="#1f8f5f" stroke-width="1.2" />
+
+            <!-- Dynamic Case Telemetry Block (Starts at 001 and increments per question) -->
+            <text id="tele-code" x="22" y="142" fill="#ff7a00" class="font-mono-tech" font-size="29" font-weight="600" letter-spacing="2">CODE:001</text>
+            <text id="tele-file" x="64" y="162" fill="#ff7a00" class="font-mono-tech" font-size="14" font-weight="600" letter-spacing="0.8">FILE:MAGI_SYS</text>
+            <text id="tele-ext" x="64" y="178" fill="#ff7a00" class="font-mono-tech" font-size="14" font-weight="600" letter-spacing="0.8">EXTENTION:0001</text>
+            <text id="tele-exmode" x="64" y="194" fill="#ff7a00" class="font-mono-tech" font-size="14" font-weight="600" letter-spacing="0.8">EX_MODE:OFF</text>
+            <text id="tele-priority" x="64" y="210" fill="#ff7a00" class="font-mono-tech" font-size="14" font-weight="600" letter-spacing="0.8">PRIORITY:AAA</text>
+          </g>
+
+          <!-- ==================== TOP-RIGHT: 解決 (Exact Symmetrical Double Green Bars) ==================== -->
+          <g>
+            <!-- Upper Double Green Bar -->
+            <rect x="632" y="18" width="318" height="4" fill="none" stroke="#1f8f5f" stroke-width="1.4" />
+            <line x1="632" y1="25" x2="950" y2="25" stroke="#1f8f5f" stroke-width="1.2" />
+
+            <!-- Wide Bold Orange Top-Right Header: 決議 -->
+            <g id="svg-header-right" transform="translate(791, 82) scale(1.65, 1)">
+              <text id="hdr-right-1" x="-38" y="0" text-anchor="middle" fill="#ff7a00" stroke="#ff7a00" stroke-width="1.1" class="font-eva-serif" font-size="50" font-weight="900">決</text>
+              <text id="hdr-right-2" x="38" y="0" text-anchor="middle" fill="#ff7a00" stroke="#ff7a00" stroke-width="1.1" class="font-eva-serif" font-size="50" font-weight="900">議</text>
+            </g>
+
+            <!-- Lower Double Green Bar -->
+            <rect x="632" y="96" width="318" height="4" fill="none" stroke="#1f8f5f" stroke-width="1.4" />
+            <line x1="632" y1="104" x2="950" y2="104" stroke="#1f8f5f" stroke-width="1.2" />
+
+            <!-- Clickable Status / Info Box (情報 -> 審議中 -> 可決 / 否決) -->
+            <g id="svg-status-box" style="cursor: pointer;">
+              <rect id="svg-status-outer" x="816" y="138" width="112" height="58" fill="#000000" stroke="#49b0db" stroke-width="1.8" />
+              <rect id="svg-status-inner" x="820" y="142" width="104" height="50" fill="none" stroke="#49b0db" stroke-width="1.2" />
+              <text id="svg-status-label" x="872" y="179" text-anchor="middle" fill="#49b0db" class="font-eva-serif" font-size="34" font-weight="900" letter-spacing="4">情報</text>
+            </g>
+          </g>
+
+          <!-- ==================== INTER-CORE ORANGE CONNECTOR BARS (Exact Perpendicular 3:4 Symmetry) ==================== -->
+          <g id="magi-buses" stroke="#ff7a00" stroke-width="8" stroke-linecap="butt">
+            <!-- BALTHASAR <-> CASPER -->
+            <line x1="347.9" y1="270.4" x2="370" y2="241" />
+            <!-- BALTHASAR <-> MELCHIOR -->
+            <line x1="590" y1="241" x2="612.1" y2="270.4" />
+            <!-- CASPER <-> MELCHIOR -->
+            <line x1="406" y1="364" x2="554" y2="364" />
+          </g>
+
+          <!-- ==================== CENTER MAGI POLYGON CHAMBER (Whole Polygon Flashes When Ready) ==================== -->
+          <g id="magi-center-trigger" role="button" aria-label="點擊中央 MAGI 多邊形開始表決">
+            <polygon id="magi-center-poly" points="424,274 536,274 548,286 548,344 536,356 424,356 412,344 412,286" />
+            <text id="magi-center-text" x="480" y="319" text-anchor="middle" fill="#ff7a00" class="font-eva-serif" font-size="40" font-weight="900" letter-spacing="2" style="pointer-events:none;">MAGI</text>
+            <text id="magi-trigger-hint" x="480" y="344" text-anchor="middle" fill="#ffd000" class="font-mono-tech" font-size="10.5" font-weight="700" letter-spacing="1.5" opacity="0" style="pointer-events:none; transition: opacity 0.15s ease;">▶ CLICK TO VOTE</text>
+          </g>
+
+          <!-- ==================== BALTHASAR・2 (Top Center) ==================== -->
+          <g id="node-balthasar" class="magi-node-idle" data-unit="balthasar">
+            <polygon class="magi-poly-bg" points="334,14 626,14 626,214 554,268 406,268 334,214" />
+            <g id="cells-balthasar" clip-path="url(#clip-balthasar)"></g>
+            <polygon class="magi-poly" points="334,14 626,14 626,214 554,268 406,268 334,214" />
+            <text id="title-balthasar" x="480" y="138" text-anchor="middle" fill="#060c10" class="magi-unit-title" font-size="38" textLength="274" lengthAdjust="spacingAndGlyphs">BALTHASAR・2</text>
+            <g id="unit-stamp-balthasar" opacity="0" style="pointer-events:none; transition: opacity 0.22s ease;">
+              <rect id="unit-stamp-rect-balthasar" x="418" y="160" width="124" height="48" fill="rgba(0,0,0,0.22)" stroke="#060c10" stroke-width="2.6" />
+              <text id="unit-stamp-text-balthasar" x="480" y="196" text-anchor="middle" fill="#060c10" class="font-eva-serif" font-size="34" font-weight="900" letter-spacing="8">承認</text>
+            </g>
+          </g>
+
+          <!-- ==================== CASPER・3 (Bottom Left) ==================== -->
+          <g id="node-casper" class="magi-node-idle" data-unit="casper">
+            <polygon class="magi-poly-bg" points="22,218 278,218 406,314 406,454 22,454" />
+            <g id="cells-casper" clip-path="url(#clip-casper)"></g>
+            <polygon class="magi-poly" points="22,218 278,218 406,314 406,454 22,454" />
+            <text id="title-casper" x="206" y="330" text-anchor="middle" fill="#060c10" class="magi-unit-title" font-size="38">CASPER・3</text>
+            <g id="unit-stamp-casper" opacity="0" style="pointer-events:none; transition: opacity 0.22s ease;">
+              <rect id="unit-stamp-rect-casper" x="144" y="354" width="124" height="48" fill="rgba(0,0,0,0.22)" stroke="#060c10" stroke-width="2.6" />
+              <text id="unit-stamp-text-casper" x="206" y="390" text-anchor="middle" fill="#060c10" class="font-eva-serif" font-size="34" font-weight="900" letter-spacing="8">承認</text>
+            </g>
+          </g>
+
+          <!-- ==================== MELCHIOR・1 (Bottom Right) ==================== -->
+          <g id="node-melchior" class="magi-node-idle" data-unit="melchior">
+            <polygon class="magi-poly-bg" points="682,218 938,218 938,454 554,454 554,314" />
+            <g id="cells-melchior" clip-path="url(#clip-melchior)"></g>
+            <polygon class="magi-poly" points="682,218 938,218 938,454 554,454 554,314" />
+            <text id="title-melchior" x="754" y="330" text-anchor="middle" fill="#060c10" class="magi-unit-title" font-size="38">MELCHIOR・1</text>
+            <g id="unit-stamp-melchior" opacity="0" style="pointer-events:none; transition: opacity 0.22s ease;">
+              <rect id="unit-stamp-rect-melchior" x="692" y="354" width="124" height="48" fill="rgba(0,0,0,0.22)" stroke="#060c10" stroke-width="2.6" />
+              <text id="unit-stamp-text-melchior" x="754" y="390" text-anchor="middle" fill="#060c10" class="font-eva-serif" font-size="34" font-weight="900" letter-spacing="8">承認</text>
+            </g>
+          </g>
+        </svg>
+
+      </section>
+
+      <!-- Bottom Terminal Inputs (1:1 Match: access code: & question:) -->
+      <section id="bottom-controls" class="flex flex-col gap-1.5 pt-0.5 font-mono-tech text-xs sm:text-sm">
+        <!-- Row 1: access code (Quick Gemini Key + Multi-AI Key Vault) -->
+        <div id="row-access-code" class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <label for="inline-api-key" class="w-[78px] sm:w-28 shrink-0 text-[#ff7a00] text-[11px] sm:text-sm text-right pr-0.5 sm:pr-1 select-none whitespace-nowrap">access code:</label>
+          <input
+            id="inline-api-key"
+            type="password"
+            autocomplete="off"
+            placeholder="貼上 Gemini 金鑰（自動儲存）"
+            class="magi-input flex-1 min-w-0 px-2 sm:px-2.5 py-1 text-xs sm:text-sm"
+          />
+          <button id="btn-settings" type="button" class="hud-btn inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1 text-[11px] shrink-0 font-bold whitespace-nowrap" title="管理三核心 AI 金鑰與模型"><span>⚙</span><span>三AI設定</span></button>
+        </div>
+
+        <!-- Row 2: question (Decision Proposition) -->
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <label id="question-label" for="question-input" class="w-[78px] sm:w-28 shrink-0 text-[#ff7a00] text-[11px] sm:text-sm text-right pr-0.5 sm:pr-1 select-none whitespace-nowrap">question:</label>
+          <input
+            id="question-input"
+            type="text"
+            placeholder="輸入問題後按 Enter 開始審議..."
+            class="magi-input flex-1 min-w-0 px-2 sm:px-2.5 py-1 text-xs sm:text-sm"
+          />
+          <button id="btn-execute" type="button" class="inline-flex items-center justify-center px-2.5 sm:px-3 py-1 bg-[#ff7a00] hover:bg-[#ff9429] active:scale-95 text-black font-bold text-xs shrink-0 whitespace-nowrap cursor-pointer">
+            提訴決議
+          </button>
+          <button id="btn-exit-widget" type="button" class="hidden hud-btn px-2 py-1 text-[11px] shrink-0 items-center justify-center" title="離開 Widget 精簡模式">⤢</button>
+        </div>
+
+        <!-- Mobile-Clean Responsive Control Toolbar (Aligned grid on phone, single row on desktop) -->
+        <div id="control-strip" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 pt-1.5 text-[11px] text-orange-400/80 border-t border-orange-900/50">
+          <div class="flex items-center justify-between sm:justify-start gap-1.5">
+            <span id="mode-badge" class="inline-flex items-center px-1.5 py-0.5 border border-amber-600/60 text-amber-300 bg-amber-950/30 whitespace-nowrap">SIMULATION</span>
+            <button id="btn-sound" type="button" class="sm:hidden hud-btn inline-flex items-center justify-center gap-1 px-2 py-1 text-[11px] whitespace-nowrap" title="切換音效"><span id="sound-icon-mobile">🔊</span><span>音效</span></button>
+          </div>
+
+          <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5">
+            <button id="btn-settings-alt" type="button" class="hud-btn inline-flex items-center justify-center gap-1 px-2 py-1 sm:py-0.5 text-[11px] border-amber-500/70 text-amber-300 whitespace-nowrap"><span>🔑</span><span>AI金鑰</span></button>
+            <button id="btn-toggle-report" type="button" class="hud-btn inline-flex items-center justify-center gap-1 px-2 py-1 sm:py-0.5 text-[11px] whitespace-nowrap"><span>審議報告</span></button>
+            <button id="btn-history" type="button" class="hud-btn inline-flex items-center justify-center gap-1 px-2 py-1 sm:py-0.5 text-[11px] whitespace-nowrap"><span>紀錄</span><span>(<span id="history-count">0</span>)</span></button>
+            <button id="btn-widget-mode" type="button" class="hud-btn inline-flex items-center justify-center gap-1 px-2 py-1 sm:py-0.5 text-[11px] border-emerald-500/70 text-emerald-300 whitespace-nowrap" title="預覽手機小工具精簡版面"><span>🧩</span><span>Widget</span></button>
+            <button id="btn-install" type="button" class="hud-btn inline-flex items-center justify-center gap-1 px-2 py-1 sm:py-0.5 text-[11px] border-cyan-500/70 text-cyan-300 whitespace-nowrap"><span>📱</span><span>桌面安裝</span></button>
+            <button id="btn-reset" type="button" class="hud-btn inline-flex items-center justify-center gap-1 px-2 py-1 sm:py-0.5 text-[11px] whitespace-nowrap"><span>重置</span></button>
+            <button id="btn-sound-desktop" type="button" class="hidden sm:inline-flex hud-btn items-center justify-center px-2 py-0.5 text-[11px] whitespace-nowrap" title="切換音效"><span id="sound-icon">🔊</span></button>
+          </div>
+        </div>
+        <!-- Subtle Outer Footer Organization Stamp -->
+        <div id="nerv-footer-strip" class="hidden sm:flex items-center justify-between text-[9px] text-orange-600/75 tracking-[0.2em] pt-0.5 border-t border-orange-950/70 select-none">
+          <span>SEELE 01 // HUMAN INSTRUMENTALITY ARCHIVE</span>
+          <span>GOD'S IN HIS HEAVEN. ALL'S RIGHT WITH THE WORLD.</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Collapsible 3-AI Detailed Reasoning Panel (Shows below terminal on deliberation or when clicking 情報 / any unit) -->
+    <section id="report-panel" class="hidden bg-black border border-[#ff7a00] p-3 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-orange-800/70 pb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <img src="data:image/png;base64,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" alt="NERV" class="w-6 h-6 nerv-badge-img shrink-0" />
+          <span class="font-mono-tech text-xs text-[#ff7a00] font-bold shrink-0">MAGI 審議報告 //</span>
+          <span id="current-topic-text" class="text-xs sm:text-sm text-orange-100 truncate">尚未提訴</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="verdict-pill" class="hidden font-mono-tech text-xs px-2 py-0.5 border font-bold"></span>
+          <button id="btn-close-report" type="button" class="hud-btn font-mono-tech text-[11px] px-2 py-0.5">收合</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <!-- BALTHASAR-2 -->
+        <article id="card-balthasar" data-unit="balthasar" class="border border-orange-600/50 bg-[#070605] p-2.5 cursor-pointer transition">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <div class="flex items-center gap-1.5">
+              <span id="dot-balthasar" class="w-2 h-2 bg-[#49b0db]"></span>
+              <span class="font-mono-tech font-bold text-xs text-[#ff9429]">BALTHASAR・2</span>
+              <span class="text-[11px] text-orange-400/80">母親</span>
+              <span id="engine-balthasar" class="font-mono-tech text-[10px] px-1 border border-orange-700/70 text-orange-300/80">OPENAI/SIM</span>
+            </div>
+            <span id="badge-balthasar" class="font-mono-tech text-[11px] px-1.5 py-0.5 border border-orange-500/50 text-orange-300">STANDBY</span>
+          </div>
+          <p id="reason-balthasar" class="text-xs text-orange-100/90 leading-relaxed">以安全邊際、身心健康、風險控管與長遠利益守護決策者。</p>
+        </article>
+
+        <!-- MELCHIOR-1 -->
+        <article id="card-melchior" data-unit="melchior" class="border border-orange-600/50 bg-[#070605] p-2.5 cursor-pointer transition">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <div class="flex items-center gap-1.5">
+              <span id="dot-melchior" class="w-2 h-2 bg-[#49b0db]"></span>
+              <span class="font-mono-tech font-bold text-xs text-[#ff9429]">MELCHIOR・1</span>
+              <span class="text-[11px] text-orange-400/80">科學家</span>
+              <span id="engine-melchior" class="font-mono-tech text-[10px] px-1 border border-orange-700/70 text-orange-300/80">GEMINI/SIM</span>
+            </div>
+            <span id="badge-melchior" class="font-mono-tech text-[11px] px-1.5 py-0.5 border border-orange-500/50 text-orange-300">STANDBY</span>
+          </div>
+          <p id="reason-melchior" class="text-xs text-orange-100/90 leading-relaxed">以邏輯推理、成本效益、可行性與客觀數據評估提案。</p>
+        </article>
+
+        <!-- CASPER-3 -->
+        <article id="card-casper" data-unit="casper" class="border border-orange-600/50 bg-[#070605] p-2.5 cursor-pointer transition">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <div class="flex items-center gap-1.5">
+              <span id="dot-casper" class="w-2 h-2 bg-[#49b0db]"></span>
+              <span class="font-mono-tech font-bold text-xs text-[#ff9429]">CASPER・3</span>
+              <span class="text-[11px] text-orange-400/80">女性</span>
+              <span id="engine-casper" class="font-mono-tech text-[10px] px-1 border border-orange-700/70 text-orange-300/80">CLAUDE/SIM</span>
+            </div>
+            <span id="badge-casper" class="font-mono-tech text-[11px] px-1.5 py-0.5 border border-orange-500/50 text-orange-300">STANDBY</span>
+          </div>
+          <p id="reason-casper" class="text-xs text-orange-100/90 leading-relaxed">從直覺、情感價值、自我實現與當下熱忱作出感性判斷。</p>
+        </article>
+      </div>
+
+      <div id="summary-box" class="hidden border-l-4 border-[#49b0db] bg-orange-950/20 px-3 py-2">
+        <div class="font-mono-tech text-[10px] text-orange-400 tracking-wider mb-0.5">MAGI FINAL SYNTHESIS // 綜合決議</div>
+        <p id="summary-text" class="text-xs sm:text-sm text-orange-100 leading-relaxed"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings Modal: Fully Customizable 3-Core AI Provider Vault -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-4">
+    <div class="hud-border bg-[#080605] w-full max-w-xl p-4 sm:p-5 flex flex-col gap-3 max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-orange-600/40 pb-2">
+        <div>
+          <h3 class="font-eva-serif font-bold text-lg text-[#ff7a00]">MAGI 自訂各核心 AI 廠商設定</h3>
+          <p class="font-mono-tech text-[10px] text-orange-400/75">CUSTOM AI PROVIDER PER CORE // AUTO-SAVED LOCALLY</p>
+        </div>
+        <button id="close-settings" type="button" class="hud-btn font-mono-tech text-xs px-2.5 py-1">✕</button>
+      </div>
+
+      <div class="text-xs text-orange-200/85 leading-relaxed bg-orange-950/30 border border-orange-600/30 p-2.5">
+        三個核心皆可<strong>自由選擇任意 AI 廠商</strong>（Gemini、OpenAI、Claude、DeepSeek、Grok、Groq、Mistral、OpenRouter 或任何自訂相容網址）。所有金鑰永久儲存在本機；若只填核心 ① 金鑰，其餘核心留空時會自動沿用核心 ① 的 AI。
+      </div>
+
+      <!-- Core 1: MELCHIOR-1 -->
+      <div class="border border-cyan-500/45 bg-black/75 p-3 flex flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="font-mono-tech text-xs font-bold text-cyan-300">① MELCHIOR・1（科學家・理性）</div>
+          <button id="btn-test-melchior" type="button" class="hud-btn font-mono-tech text-[11px] px-2.5 py-1 border-cyan-500/70 text-cyan-300 shrink-0 whitespace-nowrap">測試連線</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="prov-melchior" class="magi-input px-2.5 py-1.5 text-xs">
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI (ChatGPT)</option>
+            <option value="claude">Anthropic Claude</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="groq">Groq（免費高速）</option>
+            <option value="grok">xAI Grok</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="mistral">Mistral AI</option>
+            <option value="custom">自訂廠商 (OpenAI 相容 API)</option>
+            <option value="sim">離線模擬</option>
+          </select>
+          <input id="model-melchior" type="text" placeholder="模型名稱（例 gemini-2.5-flash）" class="magi-input px-2.5 py-1.5 text-xs" />
+        </div>
+        <input id="key-melchior" type="password" autocomplete="off" placeholder="貼上 API Key（永久保存於本機）" class="magi-input px-2.5 py-1.5 text-xs" />
+        <input id="url-melchior" type="text" placeholder="自訂 API Endpoint（選自訂廠商時填寫）" class="hidden magi-input px-2.5 py-1 text-[11px] text-orange-300/85" />
+        <div id="status-test-melchior" class="hidden font-mono-tech text-[11px] px-2 py-1 border"></div>
+      </div>
+
+      <!-- Core 2: BALTHASAR-2 -->
+      <div class="border border-emerald-500/45 bg-black/75 p-3 flex flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="font-mono-tech text-xs font-bold text-emerald-300">② BALTHASAR・2（母親・保護）</div>
+          <button id="btn-test-balthasar" type="button" class="hud-btn font-mono-tech text-[11px] px-2.5 py-1 border-emerald-500/70 text-emerald-300 shrink-0 whitespace-nowrap">測試連線</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="prov-balthasar" class="magi-input px-2.5 py-1.5 text-xs">
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI (ChatGPT)</option>
+            <option value="claude">Anthropic Claude</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="groq">Groq（免費高速）</option>
+            <option value="grok">xAI Grok</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="mistral">Mistral AI</option>
+            <option value="custom">自訂廠商 (OpenAI 相容 API)</option>
+            <option value="sim">離線模擬</option>
+          </select>
+          <input id="model-balthasar" type="text" placeholder="模型名稱（例 gpt-4o-mini）" class="magi-input px-2.5 py-1.5 text-xs" />
+        </div>
+        <input id="key-balthasar" type="password" autocomplete="off" placeholder="貼上 API Key（留空則沿用其他已填核心）" class="magi-input px-2.5 py-1.5 text-xs" />
+        <input id="url-balthasar" type="text" placeholder="自訂 API Endpoint（選自訂廠商時填寫）" class="hidden magi-input px-2.5 py-1 text-[11px] text-orange-300/85" />
+        <div id="status-test-balthasar" class="hidden font-mono-tech text-[11px] px-2 py-1 border"></div>
+      </div>
+
+      <!-- Core 3: CASPER-3 -->
+      <div class="border border-amber-500/50 bg-black/75 p-3 flex flex-col gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="font-mono-tech text-xs font-bold text-amber-300">③ CASPER・3（女性・直覺）</div>
+          <button id="btn-test-casper" type="button" class="hud-btn font-mono-tech text-[11px] px-2.5 py-1 border-amber-500/70 text-amber-300 shrink-0 whitespace-nowrap">測試連線</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="prov-casper" class="magi-input px-2.5 py-1.5 text-xs">
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI (ChatGPT)</option>
+            <option value="claude">Anthropic Claude</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="groq">Groq（免費高速）</option>
+            <option value="grok">xAI Grok</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="mistral">Mistral AI</option>
+            <option value="custom">自訂廠商 (OpenAI 相容 API)</option>
+            <option value="sim">離線模擬</option>
+          </select>
+          <input id="model-casper" type="text" placeholder="模型名稱（例 claude-sonnet-4-5）" class="magi-input px-2.5 py-1.5 text-xs" />
+        </div>
+        <input id="key-casper" type="password" autocomplete="off" placeholder="貼上 API Key（留空則沿用其他已填核心）" class="magi-input px-2.5 py-1.5 text-xs" />
+        <input id="url-casper" type="text" placeholder="自訂 API Endpoint（選自訂廠商時填寫）" class="hidden magi-input px-2.5 py-1 text-[11px] text-orange-300/85" />
+        <div id="status-test-casper" class="hidden font-mono-tech text-[11px] px-2 py-1 border"></div>
+      </div>
+
+      <!-- Mode & Key Persistence Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="flex items-center justify-between border border-orange-600/40 px-2.5 py-1.5 bg-black/60">
+          <span class="font-mono-tech text-xs text-orange-200">連線模式</span>
+          <select id="select-mode" class="magi-input px-2 py-1 text-xs">
+            <option value="auto">自動連線已填 AI</option>
+            <option value="sim">強制離線模擬</option>
+          </select>
+        </div>
+        <label class="flex items-center justify-between border border-orange-600/40 px-2.5 py-1.5 bg-black/60 cursor-pointer">
+          <span class="font-mono-tech text-xs text-orange-200">存好後隱藏 access code 列</span>
+          <input id="chk-hide-access" type="checkbox" class="accent-orange-500 w-4 h-4" />
+        </label>
+      </div>
+
+      <!-- Export / Import Key Vault + Save -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-orange-600/30">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btn-export-keys" type="button" class="hud-btn font-mono-tech text-[11px] px-2.5 py-1.5">⬇ 匯出金鑰檔</button>
+          <button id="btn-import-keys" type="button" class="hud-btn font-mono-tech text-[11px] px-2.5 py-1.5">⬆ 匯入金鑰檔</button>
+          <input id="file-import-keys" type="file" accept=".json" class="hidden" />
+          <button id="btn-clear-key" type="button" class="hud-btn font-mono-tech text-[11px] px-2.5 py-1.5 border-red-500/60 text-red-300">清除全部</button>
+        </div>
+        <button id="btn-save-settings" type="button" class="px-4 py-1.5 bg-[#ff7a00] hover:bg-[#ff9429] text-black font-mono-tech font-bold text-xs cursor-pointer">💾 永久儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Android Home Screen & Widget Deployment Modal -->
+  <div id="modal-install" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="hud-border bg-[#080605] w-full max-w-lg p-4 sm:p-5 flex flex-col gap-3 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-orange-600/40 pb-2">
+        <div>
+          <h3 class="font-eva-serif font-bold text-lg text-emerald-400">Android 手機桌面 Widget 完整設定</h3>
+          <p class="font-mono-tech text-[10px] text-orange-400/75">ANDROID WIDGET & PWA DEPLOYMENT PROTOCOL</p>
+        </div>
+        <button id="close-install" type="button" class="hud-btn font-mono-tech text-xs px-2.5 py-1">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs sm:text-sm text-orange-100/90 leading-relaxed">
+        <div class="border border-orange-600/45 p-3 bg-black/75">
+          <div class="font-mono-tech font-bold text-[#ff9429] mb-1">步驟 1：30 秒免費上線</div>
+          <p class="text-xs text-orange-200/85">
+            下載聊天室附上的 <code class="text-cyan-300">magi_android_pwa.zip</code> 解壓縮（或點下方下載 <code class="text-cyan-300">index.html</code>），直接把資料夾拖曳到 <a href="https://app.netlify.com/drop" target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline">Netlify Drop</a>（或 Cloudflare Pages / GitHub Pages），即可取得專屬 HTTPS 網址。
+          </p>
+        </div>
+
+        <div class="border border-emerald-500/60 p-3 bg-black/75">
+          <div class="font-mono-tech font-bold text-emerald-300 mb-1">步驟 2：在 Android 桌面放「可互動 MAGI Widget」</div>
+          <p class="text-xs text-orange-200/85">
+            從 Google Play 安裝互動網頁小工具 App（推薦 <strong>Web Widget</strong> 或 <strong>Widgetify</strong>）→ 桌面長按新增 <strong>4×3 網頁小工具</strong> → 網址填入：<br />
+            <code class="text-emerald-300 break-all">https://你的網址/?widget=1</code><br />
+            開啟後點右下角 <strong>⤢</strong> 貼上一次 Gemini API Key 就會永久記住；之後在桌面直接打字按 Enter 即可跑紅藍逐格動畫，點「可決／否決／情報」即可在原位展開三核心理由。
+          </p>
+        </div>
+
+        <div class="border border-cyan-500/45 p-3 bg-black/75">
+          <div class="font-mono-tech font-bold text-cyan-300 mb-1">加碼：同時裝成全螢幕獨立 Android APP</div>
+          <p class="text-xs text-orange-200/85">
+            用手機 Chrome 開啟你的網址（不加 <code class="text-cyan-300">?widget=1</code>）→ 右上角 <strong>「⋮」</strong> → 點選 <strong>「安裝應用程式」</strong>，桌面也會出現全螢幕 MAGI 圖示。
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-orange-600/30">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-download-html" type="button" class="hud-btn font-mono-tech text-xs px-3 py-1.5 border-emerald-500/70 text-emerald-300">
+            ⬇ 下載 index.html
+          </button>
+          <button id="btn-copy-widget-url" type="button" class="hud-btn font-mono-tech text-xs px-3 py-1.5 border-cyan-500/70 text-cyan-300">
+            📋 複製 Widget 網址
+          </button>
+        </div>
+        <button id="btn-install-ok" type="button" class="px-4 py-1.5 bg-[#ff7a00] hover:bg-[#ff9429] text-black font-mono-tech font-bold text-xs cursor-pointer">
+          完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Single-Core AI Verdict Popup Window (Clicking any of the 3 MAGI cores) -->
+  <div id="modal-unit-detail" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4">
+    <div id="unit-detail-card" class="w-full max-w-md bg-[#070605] border-2 border-[#ff7a00] shadow-[0_0_32px_rgba(0,0,0,0.95)] overflow-hidden flex flex-col">
+      <div id="unit-detail-stripe" class="h-3 eva-stripe-blue"></div>
+      <div class="p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex items-start justify-between gap-2 border-b border-orange-700/50 pb-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="unit-detail-name" class="font-mono-tech font-black text-base sm:text-lg text-[#ff9429]">MELCHIOR・1</span>
+              <span id="unit-detail-engine" class="font-mono-tech text-[10px] px-1.5 py-0.5 border border-orange-500/60 text-orange-300 bg-black">GEMINI</span>
+            </div>
+            <div id="unit-detail-role" class="text-xs text-orange-400/85 mt-0.5">科學家核心 // 理性與數據分析</div>
+          </div>
+          <button id="close-unit-detail" type="button" class="hud-btn font-mono-tech text-xs px-2.5 py-1 shrink-0">✕</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 bg-black/80 border border-orange-700/40 px-3 py-2">
+          <div>
+            <div class="font-mono-tech text-[10px] text-orange-400/75">CORE VERDICT // 單核心判決</div>
+            <div id="unit-detail-verdict" class="font-eva-serif font-black text-2xl tracking-widest text-[#49b0db] mt-0.5">承認</div>
+          </div>
+          <div class="text-right font-mono-tech">
+            <div class="text-[10px] text-orange-400/75">SYNC CONFIDENCE</div>
+            <div id="unit-detail-conf" class="text-lg font-bold text-orange-200">---%</div>
+          </div>
+        </div>
+
+        <div class="bg-orange-950/20 border border-orange-700/35 px-3 py-2">
+          <div class="font-mono-tech text-[10px] text-orange-400/75 mb-0.5">PROPOSITION // 提訴議題</div>
+          <div id="unit-detail-question" class="text-xs sm:text-sm text-orange-100/90 leading-snug">尚未提訴</div>
+        </div>
+
+        <div class="bg-black/90 border border-orange-600/45 px-3.5 py-3 min-h-[96px]">
+          <div class="font-mono-tech text-[10px] text-orange-400/75 mb-1">DELIBERATION REASONING // 判決內文</div>
+          <p id="unit-detail-reason" class="text-sm sm:text-base text-orange-50 leading-relaxed whitespace-pre-wrap"></p>
+        </div>
+
+        <!-- Quick switch between the 3 cores -->
+        <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-orange-800/40">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" class="unit-switch-btn hud-btn font-mono-tech text-[11px] px-2 py-1" data-switch="melchior">① MELCHIOR</button>
+            <button type="button" class="unit-switch-btn hud-btn font-mono-tech text-[11px] px-2 py-1" data-switch="balthasar">② BALTHASAR</button>
+            <button type="button" class="unit-switch-btn hud-btn font-mono-tech text-[11px] px-2 py-1" data-switch="casper">③ CASPER</button>
+          </div>
+          <button id="btn-unit-detail-ok" type="button" class="px-3 py-1 bg-[#ff7a00] hover:bg-[#ff9429] text-black font-mono-tech font-bold text-xs cursor-pointer shrink-0">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="modal-history" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+    <div class="hud-border bg-[#080605] w-full max-w-lg p-4 sm:p-5 flex flex-col gap-3 max-h-[88dvh]">
+      <div class="flex items-center justify-between border-b border-orange-600/40 pb-2">
+        <div>
+          <h3 class="font-eva-serif font-bold text-lg text-[#ff9429]">MAGI 決議歷史紀錄</h3>
+          <p class="font-mono-tech text-[10px] text-orange-400/75">ARCHIVE LOGS // CLICK TO RECALL</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-clear-history" type="button" class="hud-btn font-mono-tech text-[11px] px-2.5 py-1 border-red-500/60 text-red-300">清空</button>
+          <button id="close-history" type="button" class="hud-btn font-mono-tech text-xs px-2.5 py-1">✕</button>
+        </div>
+      </div>
+      <div id="history-list" class="flex flex-col gap-2 overflow-y-auto pr-1 flex-1 min-h-[160px]">
+        <div class="text-xs text-orange-400/60 text-center py-8 font-mono-tech">尚無決議紀錄 // NO ARCHIVES</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Dynamic PWA Manifest ----------
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="68" fill="#000000"/><rect x="28" y="28" width="456" height="456" rx="44" fill="none" stroke="#ff7a00" stroke-width="16"/><line x1="68" y1="124" x2="444" y2="124" stroke="#1f8f5f" stroke-width="10"/><line x1="68" y1="388" x2="444" y2="388" stroke="#1f8f5f" stroke-width="10"/><text x="256" y="306" text-anchor="middle" fill="#ff7a00" font-family="serif" font-weight="900" font-size="154" letter-spacing="6">MAGI</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+        const manifest = {
+          name: 'NERV MAGI SYSTEM',
+          short_name: 'MAGI',
+          description: '新世紀福音戰士 MAGI 三核心 AI 決策系統',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#000000',
+          theme_color: '#000000',
+          orientation: 'any',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) { /* ignore */ }
+
+      // ---------- Safe Storage & Provider Presets ----------
+      const STORAGE_KEYS = {
+        API_KEY: 'magi_gemini_api_key',
+        CORES_CFG: 'magi_custom_cores_v2',
+        HIDE_ACCESS: 'magi_hide_access_row',
+        MODE: 'magi_run_mode',
+        HISTORY: 'magi_decision_history',
+        SOUND: 'magi_sound_enabled',
+        CASE_NUM: 'magi_case_counter'
+      };
+
+      const PROVIDER_PRESETS = {
+        gemini:     { label: 'GEMINI',     protocol: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent', model: 'gemini-2.5-flash' },
+        openai:     { label: 'OPENAI',     protocol: 'openai', url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' },
+        claude:     { label: 'CLAUDE',     protocol: 'claude', url: 'https://api.anthropic.com/v1/messages', model: 'claude-sonnet-4-5' },
+        deepseek:   { label: 'DEEPSEEK',   protocol: 'openai', url: 'https://api.deepseek.com/chat/completions', model: 'deepseek-chat' },
+        groq:       { label: 'GROQ',       protocol: 'openai', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile' },
+        grok:       { label: 'GROK',       protocol: 'openai', url: 'https://api.x.ai/v1/chat/completions', model: 'grok-3-mini' },
+        openrouter: { label: 'OPENROUTER', protocol: 'openai', url: 'https://openrouter.ai/api/v1/chat/completions', model: 'openai/gpt-4o-mini' },
+        mistral:    { label: 'MISTRAL',    protocol: 'openai', url: 'https://api.mistral.ai/v1/chat/completions', model: 'mistral-small-latest' },
+        custom:     { label: 'CUSTOM',     protocol: 'openai', url: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' },
+        sim:        { label: 'SIM',        protocol: 'sim',    url: '', model: '' }
+      };
+
+      function safeGet(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (e) { return fallback; }
+      }
+      function safeSet(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
+      }
+      function safeRemove(key) {
+        try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+      }
+
+      const legacyGeminiKey = safeGet(STORAGE_KEYS.API_KEY, '');
+
+      const DEFAULT_CORES = {
+        melchior:  { provider: 'gemini', model: 'gemini-2.5-flash', key: legacyGeminiKey, url: PROVIDER_PRESETS.gemini.url },
+        balthasar: { provider: 'openai', model: 'gpt-4o-mini',      key: '',              url: PROVIDER_PRESETS.openai.url },
+        casper:    { provider: 'claude', model: 'claude-sonnet-4-5', key: '',             url: PROVIDER_PRESETS.claude.url }
+      };
+
+      const state = {
+        cores: JSON.parse(JSON.stringify(DEFAULT_CORES)),
+        hideAccessRow: safeGet(STORAGE_KEYS.HIDE_ACCESS, 'false') === 'true',
+        modePref: safeGet(STORAGE_KEYS.MODE, 'auto'),
+        soundEnabled: safeGet(STORAGE_KEYS.SOUND, 'true') !== 'false',
+        isDeliberating: false,
+        selectedUnit: null,
+        history: [],
+        scanTimer: null,
+        blinkAudioTimer: null,
+        deliberationRunId: 0,
+        caseCounter: Math.max(1, parseInt(safeGet(STORAGE_KEYS.CASE_NUM, '1'), 10) || 1),
+        currentQuestion: '',
+        unitVerdicts: {
+          melchior:  { mode: 'idle', confidence: '---', engine: 'GEMINI', reason: '以邏輯推理、成本效益、可行性與客觀數據評估提案。' },
+          balthasar: { mode: 'idle', confidence: '---', engine: 'OPENAI', reason: '以安全邊際、身心健康、風險控管與長遠利益守護決策者。' },
+          casper:    { mode: 'idle', confidence: '---', engine: 'CLAUDE', reason: '從直覺、情感價值、自我實現與當下熱忱作出感性判斷。' }
+        }
+      };
+
+      try {
+        const parsed = JSON.parse(safeGet(STORAGE_KEYS.HISTORY, '[]'));
+        if (Array.isArray(parsed)) state.history = parsed;
+      } catch (e) { state.history = []; }
+
+      try {
+        const savedCores = JSON.parse(safeGet(STORAGE_KEYS.CORES_CFG, 'null'));
+        if (savedCores && typeof savedCores === 'object') {
+          ['melchior', 'balthasar', 'casper'].forEach((u) => {
+            if (savedCores[u] && typeof savedCores[u] === 'object') {
+              const p = PROVIDER_PRESETS[savedCores[u].provider] ? savedCores[u].provider : DEFAULT_CORES[u].provider;
+              state.cores[u] = {
+                provider: p,
+                model: String(savedCores[u].model || PROVIDER_PRESETS[p].model),
+                key: String(savedCores[u].key || ''),
+                url: String(savedCores[u].url || PROVIDER_PRESETS[p].url)
+              };
+            }
+          });
+        }
+      } catch (e) { /* ignore */ }
+
+      // ---------- Heavy Sci-Fi NERV Mainframe Audio Engine ----------
+      let audioCtx = null;
+      let masterBus = null;
+
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) {
+              audioCtx = new Ctx();
+              const comp = audioCtx.createDynamicsCompressor();
+              comp.threshold.value = -16;
+              comp.knee.value = 18;
+              comp.ratio.value = 6;
+              comp.attack.value = 0.005;
+              comp.release.value = 0.15;
+              comp.connect(audioCtx.destination);
+              masterBus = comp;
+            }
+          }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+
+      function synthVoice(opts) {
+        const ctx = ensureAudio();
+        if (!ctx || !masterBus) return;
+        const now = ctx.currentTime + (opts.delay || 0);
+        const dur = opts.duration || 0.12;
+
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = opts.type || 'sawtooth';
+        osc.frequency.setValueAtTime(opts.freq || 220, now);
+        if (opts.endFreq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.endFreq), now + dur);
+        }
+
+        filter.type = opts.filterType || 'lowpass';
+        filter.frequency.setValueAtTime(opts.cutoff || 1400, now);
+        if (opts.endCutoff) {
+          filter.frequency.exponentialRampToValueAtTime(Math.max(40, opts.endCutoff), now + dur);
+        }
+        filter.Q.value = opts.q || 2.5;
+
+        const peak = opts.gain || 0.08;
+        const atk = Math.min(opts.attack || 0.008, dur * 0.4);
+        gain.gain.setValueAtTime(0.0008, now);
+        gain.gain.linearRampToValueAtTime(peak, now + atk);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterBus);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function synthSubImpact(freqStart, freqEnd, duration, gainVal, delay) {
+        synthVoice({
+          type: 'sine',
+          freq: freqStart || 82,
+          endFreq: freqEnd || 34,
+          cutoff: 240,
+          q: 1,
+          duration: duration || 0.28,
+          gain: gainVal || 0.22,
+          attack: 0.004,
+          delay: delay || 0
+        });
+      }
+
+      function synthGatedHorn(freqA, freqB, duration, cutoff, gainVal, delay) {
+        // Cold, flat-pitch military bunker alarm (ZERO cartoon pitch slide — crisp hard gate)
+        const ctx = ensureAudio();
+        if (!ctx || !masterBus) return;
+        const now = ctx.currentTime + (delay || 0);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(cutoff || 920, now);
+        filter.Q.value = 1.8;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0005, now);
+        gain.gain.linearRampToValueAtTime(gainVal || 0.075, now + 0.006);
+        gain.gain.setValueAtTime(gainVal || 0.075, now + Math.max(0.01, duration - 0.02));
+        gain.gain.linearRampToValueAtTime(0.0005, now + duration);
+
+        filter.connect(gain);
+        gain.connect(masterBus);
+
+        [freqA, freqB].forEach((f) => {
+          if (!f) return;
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(f, now);
+          osc.connect(filter);
+          osc.start(now);
+          osc.stop(now + duration + 0.015);
+        });
+      }
+
+      function sfxClick() {
+        // Dry, tight military console switch
+        synthVoice({ type: 'square', freq: 880, cutoff: 1400, q: 1.5, duration: 0.028, gain: 0.045, attack: 0.002 });
+        synthSubImpact(95, 55, 0.04, 0.09, 0);
+      }
+
+      function sfxStartDeliberation() {
+        // Cold, heavy NERV bunker initiation tone (steady flat pitch + deep bass lock)
+        synthSubImpact(62, 36, 0.36, 0.24, 0);
+        synthGatedHorn(220, 233.08, 0.22, 860, 0.075, 0);
+      }
+
+      function sfxCellFlip(approved, idx, total) {
+        // Dry, flat-pitch mainframe relay clicks (zero cartoon slide)
+        const f = approved ? 440 : 185;
+        synthVoice({ type: approved ? 'triangle' : 'sawtooth', freq: f, cutoff: approved ? 1200 : 520, q: 2, duration: 0.03, gain: 0.038, attack: 0.002 });
+      }
+
+      function sfxDebateClash(isRedPush) {
+        // Subtle dry relay chatter for red/blue territory shift
+        const f = isRedPush ? 130.81 : 261.63;
+        synthVoice({ type: isRedPush ? 'sawtooth' : 'triangle', freq: f, cutoff: isRedPush ? 460 : 880, q: 2, duration: 0.036, gain: 0.032, attack: 0.003 });
+      }
+
+      function sfxBlinkPulse() {
+        // Cold, unbending NERV Alert Buzzer synced to the 550ms 提訴/決議/審議中 flash
+        synthSubImpact(55, 42, 0.16, 0.16, 0);
+        synthGatedHorn(220, 233.08, 0.15, 780, 0.062, 0);
+      }
+
+      function sfxFinalStageTick(stepIdx) {
+        // Heavy, dead-serious bunker countdown lock (steady 110Hz sub + clipped 440Hz metallic pulse)
+        synthSubImpact(64, 38, 0.18, 0.22, 0);
+        synthGatedHorn(330, 349.23, 0.10, 960, 0.068, 0);
+      }
+
+      function sfxUnitResolve(approved) {
+        // Heavy mechanical lock-in thud + cold steady confirmation / dark bass rejection
+        synthSubImpact(72, 34, 0.28, 0.24, 0);
+        if (approved) {
+          synthGatedHorn(440, 659.25, 0.18, 1600, 0.07, 0);
+        } else {
+          synthGatedHorn(110, 116.54, 0.26, 480, 0.09, 0);
+        }
+      }
+
+      function sfxReversalAlarm() {
+        // Sharp, dead-serious double military warning burst (zero pitch slide!)
+        synthSubImpact(68, 32, 0.36, 0.28, 0);
+        synthGatedHorn(440, 466.16, 0.12, 1300, 0.095, 0);
+        synthGatedHorn(440, 466.16, 0.16, 1300, 0.095, 0.17);
+        synthSubImpact(62, 30, 0.30, 0.24, 0.17);
+      }
+
+      function sfxFinalVerdict(approved) {
+        // Monumental NERV final resolution chord + deep sub-bass boom
+        synthSubImpact(72, 28, 0.65, 0.30, 0);
+        if (approved) {
+          synthVoice({ type: 'sawtooth', freq: 220, cutoff: 380, endCutoff: 1800, q: 3, duration: 0.55, gain: 0.085, attack: 0.04, delay: 0 });
+          synthVoice({ type: 'triangle', freq: 329.63, cutoff: 1800, duration: 0.55, gain: 0.08, attack: 0.03, delay: 0.06 });
+          synthVoice({ type: 'triangle', freq: 440, cutoff: 2400, duration: 0.62, gain: 0.09, attack: 0.03, delay: 0.12 });
+          synthVoice({ type: 'sine', freq: 659.25, cutoff: 2800, duration: 0.68, gain: 0.075, attack: 0.04, delay: 0.18 });
+        } else {
+          // Dark ominous EVA brass-style industrial rejection
+          synthVoice({ type: 'sawtooth', freq: 98, endFreq: 92, cutoff: 620, endCutoff: 160, q: 4.5, duration: 0.72, gain: 0.11, attack: 0.02, delay: 0 });
+          synthVoice({ type: 'sawtooth', freq: 103.83, endFreq: 97, cutoff: 580, endCutoff: 150, q: 4.5, duration: 0.72, gain: 0.10, attack: 0.02, delay: 0.02 });
+          synthVoice({ type: 'sawtooth', freq: 146.83, endFreq: 138, cutoff: 760, endCutoff: 200, q: 5, duration: 0.65, gain: 0.08, attack: 0.03, delay: 0.08 });
+          synthSubImpact(60, 26, 0.55, 0.25, 0.22);
+        }
+      }
+
+      // ---------- DOM Elements ----------
+      const el = {
+        inlineApiKey: document.getElementById('inline-api-key'),
+        questionInput: document.getElementById('question-input'),
+        btnExecute: document.getElementById('btn-execute'),
+        btnReset: document.getElementById('btn-reset'),
+        btnSound: document.getElementById('btn-sound'),
+        soundIcon: document.getElementById('sound-icon'),
+        btnSettings: document.getElementById('btn-settings'),
+        btnInstall: document.getElementById('btn-install'),
+        btnWidgetMode: document.getElementById('btn-widget-mode'),
+        btnExitWidget: document.getElementById('btn-exit-widget'),
+        btnHistory: document.getElementById('btn-history'),
+        btnToggleReport: document.getElementById('btn-toggle-report'),
+        btnCloseReport: document.getElementById('btn-close-report'),
+        reportPanel: document.getElementById('report-panel'),
+        svgHeaderLeft: document.getElementById('svg-header-left'),
+        svgHeaderRight: document.getElementById('svg-header-right'),
+        hdrLeft1: document.getElementById('hdr-left-1'),
+        hdrLeft2: document.getElementById('hdr-left-2'),
+        hdrRight1: document.getElementById('hdr-right-1'),
+        hdrRight2: document.getElementById('hdr-right-2'),
+        svgStatusBox: document.getElementById('svg-status-box'),
+        svgStatusOuter: document.getElementById('svg-status-outer'),
+        svgStatusInner: document.getElementById('svg-status-inner'),
+        svgStatusLabel: document.getElementById('svg-status-label'),
+        teleCode: document.getElementById('tele-code'),
+        teleFile: document.getElementById('tele-file'),
+        teleExt: document.getElementById('tele-ext'),
+        teleExmode: document.getElementById('tele-exmode'),
+        telePriority: document.getElementById('tele-priority'),
+        modeBadge: document.getElementById('mode-badge'),
+        historyCount: document.getElementById('history-count'),
+        currentTopicText: document.getElementById('current-topic-text'),
+        verdictPill: document.getElementById('verdict-pill'),
+        magiMonitor: document.getElementById('magi-monitor-wrap'),
+        summaryBox: document.getElementById('summary-box'),
+        summaryText: document.getElementById('summary-text'),
+        // Modals
+        modalSettings: document.getElementById('modal-settings'),
+        closeSettings: document.getElementById('close-settings'),
+        selectMode: document.getElementById('select-mode'),
+        btnSettingsAlt: document.getElementById('btn-settings-alt'),
+        rowAccessCode: document.getElementById('row-access-code'),
+        chkHideAccess: document.getElementById('chk-hide-access'),
+        btnExportKeys: document.getElementById('btn-export-keys'),
+        btnImportKeys: document.getElementById('btn-import-keys'),
+        fileImportKeys: document.getElementById('file-import-keys'),
+        btnClearKey: document.getElementById('btn-clear-key'),
+        btnSaveSettings: document.getElementById('btn-save-settings'),
+        modalInstall: document.getElementById('modal-install'),
+        closeInstall: document.getElementById('close-install'),
+        btnInstallOk: document.getElementById('btn-install-ok'),
+        modalHistory: document.getElementById('modal-history'),
+        closeHistory: document.getElementById('close-history'),
+        btnClearHistory: document.getElementById('btn-clear-history'),
+        historyList: document.getElementById('history-list'),
+        toastContainer: document.getElementById('toast-container')
+      };
+
+      const UNITS = ['balthasar', 'melchior', 'casper'];
+
+      function showToast(msg, type) {
+        const div = document.createElement('div');
+        const colors = {
+          info: 'border-orange-500 bg-black/95 text-orange-200',
+          success: 'border-cyan-400 bg-black/95 text-cyan-200',
+          error: 'border-red-500 bg-black/95 text-red-200'
+        };
+        div.className = `pointer-events-auto border px-3 py-2 font-mono-tech text-xs shadow-lg transition-opacity duration-300 ${colors[type || 'info']}`;
+        div.textContent = msg;
+        el.toastContainer.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = '0';
+          setTimeout(() => div.remove(), 300);
+        }, 3200);
+      }
+
+      function getEffectiveCoreConfig(unit) {
+        if (state.modePref === 'sim') return { provider: 'sim', label: 'SIM', key: '', model: '', url: '' };
+        const c = state.cores[unit];
+        if (c && c.provider === 'sim') return { provider: 'sim', label: 'SIM', key: '', model: '', url: '' };
+        if (c && c.key && c.key.trim().length > 8) {
+          const preset = PROVIDER_PRESETS[c.provider] || PROVIDER_PRESETS.custom;
+          return {
+            provider: c.provider,
+            protocol: preset.protocol,
+            label: preset.label,
+            key: c.key.trim(),
+            model: (c.model || preset.model).trim(),
+            url: (c.url || preset.url).trim()
+          };
+        }
+        // Fallback: borrow first configured core's AI so 1 key can run all 3 MAGI personalities!
+        const order = ['melchior', 'balthasar', 'casper'];
+        for (let i = 0; i < order.length; i++) {
+          const alt = state.cores[order[i]];
+          if (alt && alt.provider !== 'sim' && alt.key && alt.key.trim().length > 8) {
+            const preset = PROVIDER_PRESETS[alt.provider] || PROVIDER_PRESETS.custom;
+            return {
+              provider: alt.provider,
+              protocol: preset.protocol,
+              label: preset.label,
+              key: alt.key.trim(),
+              model: (alt.model || preset.model).trim(),
+              url: (alt.url || preset.url).trim()
+            };
+          }
+        }
+        return { provider: 'sim', protocol: 'sim', label: 'SIM', key: '', model: '', url: '' };
+      }
+
+      function getActiveEngines() {
+        const labels = [];
+        ['melchior', 'balthasar', 'casper'].forEach((u) => {
+          const cfg = getEffectiveCoreConfig(u);
+          if (cfg.provider !== 'sim' && !labels.includes(cfg.label)) labels.push(cfg.label);
+        });
+        return labels;
+      }
+
+      function syncModeUI() {
+        el.inlineApiKey.value = state.cores.melchior.key || '';
+        const active = getActiveEngines();
+        if (active.length > 0) {
+          el.modeBadge.textContent = active.join(' + ');
+          el.modeBadge.className = 'inline-flex items-center px-1.5 py-0.5 border border-cyan-400/80 text-cyan-300 bg-cyan-950/40 font-bold whitespace-nowrap';
+        } else {
+          el.modeBadge.textContent = 'SIMULATION';
+          el.modeBadge.className = 'inline-flex items-center px-1.5 py-0.5 border border-amber-600/60 text-amber-300 bg-amber-950/30 whitespace-nowrap';
+        }
+        if (el.rowAccessCode) {
+          el.rowAccessCode.classList.toggle('hidden', state.hideAccessRow && active.length > 0);
+        }
+        ['melchior', 'balthasar', 'casper'].forEach((u) => {
+          const engEl = document.getElementById(`engine-${u}`);
+          if (engEl) engEl.textContent = getEffectiveCoreConfig(u).label;
+        });
+
+        const sIcon = state.soundEnabled ? '🔊' : '🔇';
+        if (el.soundIcon) el.soundIcon.textContent = sIcon;
+        const sIconMob = document.getElementById('sound-icon-mobile');
+        if (sIconMob) sIconMob.textContent = sIcon;
+        el.historyCount.textContent = String(state.history.length);
+      }
+
+      // ---------- Anime Irregular Color-Block Mosaic (Top-Right -> Bottom-Left) ----------
+      const UNIT_CELL_CONFIG = {
+        balthasar: {
+          x: 334, y: 14, w: 292, h: 254,
+          rowWeights: [1.2, 0.85, 0.75, 1.05, 0.8, 0.95, 1.1, 0.9],
+          colPatterns: [
+            [1.5, 1.1, 1.4, 1.0],
+            [1.0, 1.4, 0.8, 1.0, 0.8],
+            [0.8, 1.0, 1.4, 0.9, 0.9],
+            [1.2, 0.9, 1.0, 1.1, 0.8],
+            [0.9, 1.3, 0.8, 1.2, 0.8],
+            [1.1, 0.9, 1.3, 0.9, 0.8],
+            [1.4, 1.1, 1.5, 1.0],
+            [1.5, 1.5, 1.2]
+          ],
+          poly: [[334,14],[626,14],[626,214],[554,268],[406,268],[334,214]]
+        },
+        casper: {
+          x: 22, y: 218, w: 384, h: 236,
+          rowWeights: [1.1, 0.85, 0.95, 0.8, 1.1, 0.9, 1.05],
+          colPatterns: [
+            [1.3, 1.1, 1.2, 1.4, 1.0],
+            [0.9, 1.3, 0.8, 1.2, 0.9, 0.9],
+            [1.2, 0.8, 1.3, 0.9, 1.0, 0.8],
+            [0.8, 1.2, 1.0, 1.1, 0.9, 1.0],
+            [1.4, 0.9, 1.1, 0.8, 1.0, 0.8],
+            [1.0, 1.3, 0.9, 1.4, 1.4],
+            [1.2, 1.1, 1.4, 1.3, 1.0]
+          ],
+          poly: [[22,218],[278,218],[406,314],[406,454],[22,454]]
+        },
+        melchior: {
+          x: 554, y: 218, w: 384, h: 236,
+          rowWeights: [1.1, 0.85, 0.95, 0.8, 1.1, 0.9, 1.05],
+          colPatterns: [
+            [1.0, 1.4, 1.2, 1.1, 1.3],
+            [0.9, 0.9, 1.2, 0.8, 1.3, 0.9],
+            [0.8, 1.0, 0.9, 1.3, 0.8, 1.2],
+            [1.0, 0.9, 1.1, 1.0, 1.2, 0.8],
+            [0.8, 1.0, 0.8, 1.1, 0.9, 1.4],
+            [1.4, 1.4, 0.9, 1.3, 1.0],
+            [1.0, 1.3, 1.4, 1.1, 1.2]
+          ],
+          poly: [[682,218],[938,218],[938,454],[554,454],[554,314]]
+        }
+      };
+
+      const unitCells = { balthasar: [], melchior: [], casper: [] };
+      const unitCellMeta = { balthasar: [], melchior: [], casper: [] };
+
+      function pointInPolygon(px, py, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i][0], yi = poly[i][1];
+          const xj = poly[j][0], yj = poly[j][1];
+          const intersect = ((yi > py) !== (yj > py)) &&
+            (px < (xj - xi) * (py - yi) / ((yj - yi) || 0.0001) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function initMagiCells() {
+        const NS = 'http://www.w3.org/2000/svg';
+        Object.keys(UNIT_CELL_CONFIG).forEach((unit) => {
+          const cfg = UNIT_CELL_CONFIG[unit];
+          const container = document.getElementById(`cells-${unit}`);
+          if (!container) return;
+          container.innerHTML = '';
+
+          const totalRowW = cfg.rowWeights.reduce((a, b) => a + b, 0);
+          let curY = cfg.y;
+          const items = [];
+
+          cfg.rowWeights.forEach((rw, rIdx) => {
+            const ch = (rw / totalRowW) * cfg.h;
+            const cols = cfg.colPatterns[rIdx % cfg.colPatterns.length];
+            const totalColW = cols.reduce((a, b) => a + b, 0);
+            let curX = cfg.x;
+
+            cols.forEach((cwWeight) => {
+              const cw = (cwWeight / totalColW) * cfg.w;
+              const rx = curX;
+              const ry = curY;
+              curX += cw;
+
+              const samples = [
+                [rx + cw * 0.5, ry + ch * 0.5],
+                [rx + cw * 0.25, ry + ch * 0.25],
+                [rx + cw * 0.75, ry + ch * 0.25],
+                [rx + cw * 0.25, ry + ch * 0.75],
+                [rx + cw * 0.75, ry + ch * 0.75]
+              ];
+              const visible = samples.some(([sx, sy]) => pointInPolygon(sx, sy, cfg.poly));
+              if (!visible) return;
+
+              const rect = document.createElementNS(NS, 'rect');
+              rect.setAttribute('x', rx.toFixed(2));
+              rect.setAttribute('y', ry.toFixed(2));
+              rect.setAttribute('width', (cw + 0.8).toFixed(2));
+              rect.setAttribute('height', (ch + 0.8).toFixed(2));
+              rect.setAttribute('class', 'magi-cell cell-idle');
+              container.appendChild(rect);
+
+              // Strictly TOP-RIGHT (nx=1, ny=0) -> BOTTOM-LEFT (nx=0, ny=1)
+              const cx = rx + cw * 0.5;
+              const cy = ry + ch * 0.5;
+              const nx = (cx - cfg.x) / cfg.w;
+              const ny = (cy - cfg.y) / cfg.h;
+              const sweepScore = (1 - nx) + ny * 1.15;
+              items.push({ rect, sweepScore, ny, nx, cx, cy, cw, ch, neighbors: [] });
+            });
+
+            curY += ch;
+          });
+
+          items.sort((a, b) => {
+            if (Math.abs(a.sweepScore - b.sweepScore) > 0.001) return a.sweepScore - b.sweepScore;
+            if (a.ny !== b.ny) return a.ny - b.ny;
+            return b.nx - a.nx;
+          });
+
+          // Build spatial neighbor graph so red/blue blocks organically erode adjacent territory
+          for (let i = 0; i < items.length; i++) {
+            for (let j = i + 1; j < items.length; j++) {
+              const dx = Math.abs(items[i].cx - items[j].cx);
+              const dy = Math.abs(items[i].cy - items[j].cy);
+              const maxDx = (items[i].cw + items[j].cw) * 0.65;
+              const maxDy = (items[i].ch + items[j].ch) * 0.65;
+              if (dx <= maxDx && dy <= maxDy) {
+                items[i].neighbors.push(j);
+                items[j].neighbors.push(i);
+              }
+            }
+          }
+
+          unitCells[unit] = items.map((it) => it.rect);
+          unitCellMeta[unit] = items;
+        });
+      }
+
+      function fillAllCells(unit, className) {
+        const list = unitCells[unit] || [];
+        for (let i = 0; i < list.length; i++) {
+          list[i].setAttribute('class', className ? `magi-cell ${className}` : 'magi-cell cell-idle');
+        }
+      }
+
+      const unitFaction = { balthasar: [], melchior: [], casper: [] };
+
+      function applyFactionVisual(unit, idx, faction) {
+        const rect = unitCells[unit] && unitCells[unit][idx];
+        if (!rect) return;
+        const cls = faction === 'B' ? 'cell-blue' : (faction === 'R' ? 'cell-red' : 'cell-void');
+        rect.setAttribute('class', `magi-cell ${cls}`);
+      }
+
+      function seedErosionFront(unit) {
+        const meta = unitCellMeta[unit] || [];
+        const total = meta.length;
+        const arr = new Array(total);
+        // Split territory into two opposing fronts: Red eroding from Top-Right, Blue defending from Bottom-Left
+        const split = Math.floor(total * (0.42 + Math.random() * 0.16));
+        for (let i = 0; i < total; i++) {
+          let f = i < split ? 'R' : 'B';
+          if (Math.abs(i - split) <= 1 && Math.random() < 0.45) f = 'V';
+          arr[i] = f;
+          applyFactionVisual(unit, i, f);
+        }
+        unitFaction[unit] = arr;
+      }
+
+      function stepErosionDebate(unit) {
+        const meta = unitCellMeta[unit] || [];
+        const arr = unitFaction[unit] || [];
+        if (!meta.length || arr.length !== meta.length) return;
+
+        // Find all contested frontier cells (cells touching an opposing color or void seam)
+        const frontier = [];
+        for (let i = 0; i < meta.length; i++) {
+          const myF = arr[i];
+          const nbrs = meta[i].neighbors;
+          for (let k = 0; k < nbrs.length; k++) {
+            const nf = arr[nbrs[k]];
+            if (nf !== myF) {
+              frontier.push(i);
+              break;
+            }
+          }
+        }
+        if (!frontier.length) {
+          seedErosionFront(unit);
+          return;
+        }
+
+        // Count current Red vs Blue balance so neither side wipes out before resolution
+        let rCount = 0, bCount = 0;
+        for (let i = 0; i < arr.length; i++) {
+          if (arr[i] === 'R') rCount++;
+          else if (arr[i] === 'B') bCount++;
+        }
+        const total = arr.length;
+        // Favor the underdog slightly to keep a tense, writhing back-and-forth erosion debate
+        const preferRed = rCount < total * 0.35 ? true : (bCount < total * 0.35 ? false : Math.random() < 0.5);
+
+        const moves = 2 + Math.floor(Math.random() * 2);
+        for (let m = 0; m < moves; m++) {
+          const idx = frontier[Math.floor(Math.random() * frontier.length)];
+          const nbrs = meta[idx].neighbors;
+          const hasR = nbrs.some((n) => arr[n] === 'R');
+          const hasB = nbrs.some((n) => arr[n] === 'B');
+          let nextF = arr[idx];
+          if (preferRed && hasR) nextF = Math.random() < 0.14 ? 'V' : 'R';
+          else if (!preferRed && hasB) nextF = Math.random() < 0.14 ? 'V' : 'B';
+          else if (hasR) nextF = 'R';
+          else if (hasB) nextF = 'B';
+          arr[idx] = nextF;
+          applyFactionVisual(unit, idx, nextF);
+        }
+        return preferRed;
+      }
+
+      function startThinkingScan(activeUnits, reseed) {
+        if (state.scanTimer) {
+          clearInterval(state.scanTimer);
+          state.scanTimer = null;
+        }
+        if (reseed !== false) {
+          activeUnits.forEach((u) => seedErosionFront(u));
+        }
+        let tickCount = 0;
+        state.scanTimer = setInterval(() => {
+          let redWins = 0;
+          activeUnits.forEach((unit) => {
+            if (stepErosionDebate(unit)) redWins++;
+          });
+          // Emit sci-fi erosion audio on alternating ticks so it stays rhythmic and crisp
+          if (tickCount % 2 === 0 && activeUnits.length > 0) {
+            sfxDebateClash(redWins >= activeUnits.length / 2);
+          }
+          tickCount++;
+        }, 125);
+
+        if (!state.blinkAudioTimer) {
+          state.blinkAudioTimer = setInterval(() => {
+            if (state.isDeliberating) sfxBlinkPulse();
+          }, 550);
+        }
+      }
+
+      function stopThinkingScan() {
+        if (state.scanTimer) {
+          clearInterval(state.scanTimer);
+          state.scanTimer = null;
+        }
+        if (state.blinkAudioTimer) {
+          clearInterval(state.blinkAudioTimer);
+          state.blinkAudioTimer = null;
+        }
+      }
+
+      async function animateUnitCellsSweep(unit, approved, opts, runId) {
+        const cells = unitCells[unit] || [];
+        const total = cells.length;
+        const baseDelay = opts.baseDelay || 26;
+        const slowTail = Boolean(opts.slowTail);
+        const doReversal = Boolean(opts.doReversal);
+
+        async function runPass(targetApproved, startIdx, endIdx, passBaseDelay, isSlowTail, reverseDir) {
+          const hotClass = targetApproved ? 'cell-approve-hot' : 'cell-reject-hot';
+          const finalClass = targetApproved ? 'cell-approve' : 'cell-reject';
+          const indices = [];
+          if (reverseDir) {
+            // Reverse direction: BOTTOM-LEFT (total - 1) -> TOP-RIGHT (0)
+            for (let i = endIdx - 1; i >= startIdx; i--) indices.push(i);
+          } else {
+            // Normal direction: TOP-RIGHT (0) -> BOTTOM-LEFT (total - 1)
+            for (let i = startIdx; i < endIdx; i++) indices.push(i);
+          }
+
+          const count = indices.length;
+          const tailStart = Math.max(0, count - 7);
+
+          for (let step = 0; step < count; step++) {
+            if (state.deliberationRunId !== runId) return false;
+            const idx = indices[step];
+            cells[idx].setAttribute('class', `magi-cell ${hotClass}`);
+            if (step > 0) {
+              cells[indices[step - 1]].setAttribute('class', `magi-cell ${finalClass}`);
+            }
+
+            let stepMs = passBaseDelay;
+            if (isSlowTail && step >= tailStart) {
+              const tailStep = step - tailStart;
+              stepMs = 68 + tailStep * tailStep * 13;
+              sfxFinalStageTick(tailStep);
+            } else {
+              sfxCellFlip(targetApproved, step, count);
+            }
+            await wait(stepMs);
+          }
+          if (state.deliberationRunId !== runId) return false;
+          if (count > 0) {
+            cells[indices[count - 1]].setAttribute('class', `magi-cell ${finalClass}`);
+          }
+          return true;
+        }
+
+        if (doReversal && total > 6) {
+          const fakeApproved = !approved;
+          const stopBeforeEnd = total - 2;
+          const ok1 = await runPass(fakeApproved, 0, stopBeforeEnd, 24, true, false);
+          if (!ok1) return false;
+
+          await wait(320);
+          if (state.deliberationRunId !== runId) return false;
+          setStatusBox('reversal');
+          sfxReversalAlarm();
+          if (el.magiMonitor) {
+            el.magiMonitor.classList.remove('eva-reversal-flash');
+            void el.magiMonitor.offsetWidth;
+            el.magiMonitor.classList.add('eva-reversal-flash');
+          }
+          await wait(240);
+
+          // Reverse-direction sweep: surge BACK from Bottom-Left to Top-Right!
+          return await runPass(approved, 0, total, 20, false, true);
+        }
+
+        return await runPass(approved, 0, total, baseDelay, slowTail, false);
+      }
+
+      // ---------- Left Telemetry Updater (001, 002, 003...) ----------
+      function updateLeftTelemetry(caseNum, fileLabel, exMode, priority) {
+        const num = Math.max(1, parseInt(caseNum, 10) || 1);
+        const codeStr = String(num).padStart(3, '0');
+        const extStr = String(num).padStart(4, '0');
+        el.teleCode.textContent = `CODE:${codeStr}`;
+        el.teleFile.textContent = `FILE:${fileLabel || 'MAGI_SYS'}`;
+        el.teleExt.textContent = `EXTENTION:${extStr}`;
+        el.teleExmode.textContent = `EX_MODE:${exMode || 'OFF'}`;
+        el.telePriority.textContent = `PRIORITY:${priority || 'AAA'}`;
+      }
+
+      // ---------- UI Status Box & Top Header Helpers ----------
+      function setHeaderState(leftChars, rightChars, shouldBlink) {
+        el.hdrLeft1.textContent = leftChars[0];
+        el.hdrLeft2.textContent = leftChars[1];
+        el.hdrRight1.textContent = rightChars[0];
+        el.hdrRight2.textContent = rightChars[1];
+        el.svgHeaderLeft.classList.toggle('animate-eva-blink', Boolean(shouldBlink));
+        el.svgHeaderRight.classList.toggle('animate-eva-blink', Boolean(shouldBlink));
+      }
+
+      function setStatusBox(mode) {
+        el.svgStatusBox.classList.remove('animate-eva-blink');
+        el.svgStatusLabel.classList.remove('animate-eva-blink');
+        const isAlert = mode === 'thinking' || mode === 'final_stage' || mode === 'reversal';
+        document.body.classList.toggle('deliberating-alert', isAlert);
+        if (mode === 'thinking') {
+          setHeaderState('提訴', '決議', true);
+          el.svgStatusOuter.setAttribute('stroke', '#e5c85c');
+          el.svgStatusInner.setAttribute('stroke', '#e5c85c');
+          el.svgStatusLabel.setAttribute('fill', '#f0d86c');
+          el.svgStatusLabel.setAttribute('font-size', '28');
+          el.svgStatusLabel.setAttribute('letter-spacing', '2');
+          el.svgStatusLabel.textContent = '審議中';
+          el.svgStatusBox.classList.add('animate-eva-blink');
+        } else if (mode === 'final_stage') {
+          setHeaderState('提訴', '決議', true);
+          el.svgStatusOuter.setAttribute('stroke', '#ff7a00');
+          el.svgStatusInner.setAttribute('stroke', '#ff7a00');
+          el.svgStatusLabel.setAttribute('fill', '#ff9429');
+          el.svgStatusLabel.setAttribute('font-size', '22');
+          el.svgStatusLabel.setAttribute('letter-spacing', '1');
+          el.svgStatusLabel.textContent = '最終階段';
+          el.svgStatusBox.classList.add('animate-eva-blink');
+        } else if (mode === 'reversal') {
+          setHeaderState('提訴', '決議', true);
+          el.svgStatusOuter.setAttribute('stroke', '#ff2b2b');
+          el.svgStatusInner.setAttribute('stroke', '#ff2b2b');
+          el.svgStatusLabel.setAttribute('fill', '#ff3b3b');
+          el.svgStatusLabel.setAttribute('font-size', '26');
+          el.svgStatusLabel.setAttribute('letter-spacing', '2');
+          el.svgStatusLabel.textContent = '逆轉中';
+          el.svgStatusBox.classList.add('animate-eva-blink');
+        } else if (mode === 'approve') {
+          setHeaderState('質問', '決議', false);
+          el.svgStatusOuter.setAttribute('stroke', '#49b0db');
+          el.svgStatusInner.setAttribute('stroke', '#49b0db');
+          el.svgStatusLabel.setAttribute('fill', '#49b0db');
+          el.svgStatusLabel.setAttribute('font-size', '34');
+          el.svgStatusLabel.setAttribute('letter-spacing', '4');
+          el.svgStatusLabel.textContent = '承認';
+        } else if (mode === 'reject_all') {
+          setHeaderState('質問', '決議', false);
+          el.svgStatusOuter.setAttribute('stroke', '#ff2b2b');
+          el.svgStatusInner.setAttribute('stroke', '#ff2b2b');
+          el.svgStatusLabel.setAttribute('fill', '#ff2b2b');
+          el.svgStatusLabel.setAttribute('font-size', '34');
+          el.svgStatusLabel.setAttribute('letter-spacing', '4');
+          el.svgStatusLabel.textContent = '拒絕';
+        } else if (mode === 'reject') {
+          setHeaderState('質問', '決議', false);
+          el.svgStatusOuter.setAttribute('stroke', '#ff2b2b');
+          el.svgStatusInner.setAttribute('stroke', '#ff2b2b');
+          el.svgStatusLabel.setAttribute('fill', '#ff2b2b');
+          el.svgStatusLabel.setAttribute('font-size', '34');
+          el.svgStatusLabel.setAttribute('letter-spacing', '4');
+          el.svgStatusLabel.textContent = '駁回';
+        } else {
+          setHeaderState('提訴', '決議', false);
+          el.svgStatusOuter.setAttribute('stroke', '#49b0db');
+          el.svgStatusInner.setAttribute('stroke', '#49b0db');
+          el.svgStatusLabel.setAttribute('fill', '#49b0db');
+          el.svgStatusLabel.setAttribute('font-size', '34');
+          el.svgStatusLabel.setAttribute('letter-spacing', '4');
+          el.svgStatusLabel.textContent = '情報';
+        }
+      }
+
+      function setUnitState(unit, mode, confText, reasonText, instantCells) {
+        const svgGroup = document.getElementById(`node-${unit}`);
+        const stampGroup = document.getElementById(`unit-stamp-${unit}`);
+        const stampRect = document.getElementById(`unit-stamp-rect-${unit}`);
+        const stampText = document.getElementById(`unit-stamp-text-${unit}`);
+        const card = document.getElementById(`card-${unit}`);
+        const dot = document.getElementById(`dot-${unit}`);
+        const badge = document.getElementById(`badge-${unit}`);
+        const reason = document.getElementById(`reason-${unit}`);
+
+        svgGroup.classList.remove('magi-node-idle', 'magi-node-thinking', 'magi-node-approve', 'magi-node-reject');
+
+        if (mode === 'idle') {
+          svgGroup.classList.add('magi-node-idle');
+          fillAllCells(unit, 'cell-idle');
+          if (stampGroup) stampGroup.setAttribute('opacity', '0');
+          card.className = 'border border-orange-600/50 bg-[#070605] p-2.5 cursor-pointer transition';
+          dot.className = 'w-2 h-2 bg-[#49b0db]';
+          badge.textContent = 'STANDBY';
+          badge.className = 'font-mono-tech text-[11px] px-1.5 py-0.5 border border-orange-500/50 text-orange-300';
+        } else if (mode === 'thinking') {
+          svgGroup.classList.add('magi-node-thinking');
+          if (stampGroup) stampGroup.setAttribute('opacity', '0');
+          card.className = 'border border-amber-400/80 bg-amber-950/20 p-2.5 cursor-pointer transition';
+          dot.className = 'w-2 h-2 bg-amber-400 animate-eva-blink';
+          badge.textContent = 'VOTING...';
+          badge.className = 'font-mono-tech text-[11px] px-1.5 py-0.5 border border-amber-400 text-amber-300 animate-eva-blink';
+          if (reasonText) reason.textContent = reasonText;
+        } else if (mode === 'APPROVE') {
+          svgGroup.classList.add('magi-node-approve');
+          if (instantCells !== false) fillAllCells(unit, 'cell-approve');
+          if (stampGroup && stampRect && stampText) {
+            stampRect.setAttribute('stroke', '#06151f');
+            stampRect.setAttribute('fill', 'rgba(73,176,219,0.28)');
+            stampText.setAttribute('fill', '#06151f');
+            stampText.textContent = '承認';
+            stampGroup.setAttribute('opacity', '1');
+          }
+          card.className = 'border border-[#49b0db] bg-cyan-950/25 p-2.5 cursor-pointer transition';
+          dot.className = 'w-2 h-2 bg-[#49b0db]';
+          badge.textContent = `承認 ${confText || '92'}%`;
+          badge.className = 'font-mono-tech text-[11px] px-1.5 py-0.5 border border-[#49b0db] text-cyan-200 bg-cyan-950/60 font-bold';
+          if (reasonText) reason.textContent = reasonText;
+        } else if (mode === 'REJECT') {
+          svgGroup.classList.add('magi-node-reject');
+          if (instantCells !== false) fillAllCells(unit, 'cell-reject');
+          if (stampGroup && stampRect && stampText) {
+            stampRect.setAttribute('stroke', '#180303');
+            stampRect.setAttribute('fill', 'rgba(198,18,18,0.28)');
+            stampText.setAttribute('fill', '#180303');
+            stampText.textContent = '否決';
+            stampGroup.setAttribute('opacity', '1');
+          }
+          card.className = 'border border-red-500 bg-red-950/25 p-2.5 cursor-pointer transition';
+          dot.className = 'w-2 h-2 bg-red-500';
+          badge.textContent = `否決 ${confText || '88'}%`;
+          badge.className = 'font-mono-tech text-[11px] px-1.5 py-0.5 border border-red-500 text-red-200 bg-red-950/60 font-bold';
+          if (reasonText) reason.textContent = reasonText;
+        }
+        const engEl = document.getElementById(`engine-${unit}`);
+        state.unitVerdicts[unit] = {
+          mode,
+          confidence: mode === 'APPROVE' || mode === 'REJECT' ? (confText || '88') : '---',
+          engine: engEl ? engEl.textContent : 'SIM',
+          reason: reason ? reason.textContent : (reasonText || '')
+        };
+      }
+
+      function resetBoard() {
+        state.deliberationRunId++;
+        stopThinkingScan();
+        state.isDeliberating = false;
+        el.btnExecute.disabled = false;
+        el.btnExecute.textContent = '提訴決議';
+        setStatusBox('idle');
+        el.verdictPill.classList.add('hidden');
+        el.summaryBox.classList.add('hidden');
+        UNITS.forEach((u) => setUnitState(u, 'idle'));
+        document.getElementById('reason-balthasar').textContent = '以安全邊際、身心健康、風險控管與長遠利益守護決策者。';
+        document.getElementById('reason-melchior').textContent = '以邏輯推理、成本效益、可行性與客觀數據評估提案。';
+        document.getElementById('reason-casper').textContent = '從直覺、情感價值、自我實現與當下熱忱作出感性判斷。';
+        state.currentQuestion = '';
+        el.currentTopicText.textContent = '尚未提訴';
+        updateLeftTelemetry(state.caseCounter, 'MAGI_SYS', 'OFF', 'AAA');
+      }
+
+      // ---------- Unified Multi-Vendor AI Engine ----------
+      const PERSONA_PROMPTS = {
+        melchior: '你是《新世紀福音戰士》MAGI 的 MELCHIOR-1（科學家核心）：高度理性、重視數據、成本效益、時間報酬率與邏輯可行性。語氣冷靜分析。',
+        balthasar: '你是《新世紀福音戰士》MAGI 的 BALTHASAR-2（母親核心）：重視保護、健康、財務安全、風險控管與長期穩定，傾向保守謹慎。語氣關懷但堅定。',
+        casper: '你是《新世紀福音戰士》MAGI 的 CASPER-3（女性核心）：重視直覺、情緒價值、熱情、自我實現與當下體驗，敢於冒險或反叛理性。語氣果斷感性。'
+      };
+
+      function parseSingleVoteJson(rawText) {
+        const cleaned = String(rawText || '').replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        const parsed = JSON.parse(match ? match[0] : cleaned);
+        return {
+          vote: String(parsed.vote || '').toUpperCase().includes('APPROV') ? 'APPROVE' : 'REJECT',
+          confidence: Math.min(99, Math.max(51, parseInt(parsed.confidence, 10) || 85)),
+          reason: String(parsed.reason || '已完成審議。').trim()
+        };
+      }
+
+      async function queryAllThreeGemini(cfg, question) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
+        const systemPrompt = `你是《新世紀福音戰士》NERV 的超級電腦系統 MAGI，由三個截然不同的人格核心組成。針對使用者的問題，三個核心必須各自獨立給出「APPROVE（承認/贊成）」或「REJECT（否決/反對）」的明確表決，並以繁體中文給出精準、有力、具角色特色的簡短理由（每個理由 35～75 字）。
+1. melchior（科學家）：高度理性、重視數據與成本效益。
+2. balthasar（母親）：重視保護、健康、風險控管與長期穩定。
+3. casper（女性）：重視直覺、情緒價值、熱情與當下體驗。
+只回傳合法 JSON：{"melchior":{"vote":"APPROVE或REJECT","confidence":65到99,"reason":"理由"},"balthasar":{"vote":"APPROVE或REJECT","confidence":65到99,"reason":"理由"},"casper":{"vote":"APPROVE或REJECT","confidence":65到99,"reason":"理由"},"synthesis":"一句話總結建議"}`;
+
+        const res = await fetchWithTimeout(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: `提訴議題：${question}` }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        }, 25000);
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err?.error?.message || `Gemini HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+        UNITS.forEach((u) => {
+          if (!parsed[u] || !parsed[u].vote) throw new Error('Gemini 回傳格式不完整');
+          parsed[u].vote = String(parsed[u].vote).toUpperCase().includes('APPROV') ? 'APPROVE' : 'REJECT';
+          parsed[u].confidence = Math.min(99, Math.max(51, parseInt(parsed[u].confidence, 10) || 85));
+          parsed[u].engine = 'GEMINI';
+        });
+        return parsed;
+      }
+
+      async function querySingleCoreAI(unit, cfg, question) {
+        const sys = `${PERSONA_PROMPTS[unit]} 請針對提訴議題獨立表決，只回傳合法 JSON：{"vote":"APPROVE"或"REJECT","confidence":65到99的整數,"reason":"繁體中文理由(35~75字)"}`;
+
+        if (cfg.protocol === 'gemini') {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.model)}:generateContent`;
+          const res = await fetchWithTimeout(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: sys }] },
+              contents: [{ role: 'user', parts: [{ text: `提訴議題：${question}` }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          }, 25000);
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err?.error?.message || `Gemini HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          const v = parseSingleVoteJson(data?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+          v.engine = cfg.label;
+          return v;
+        }
+
+        if (cfg.protocol === 'claude') {
+          const res = await fetchWithTimeout('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-api-key': cfg.key,
+              'anthropic-version': '2023-06-01',
+              'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+              model: cfg.model,
+              max_tokens: 280,
+              system: sys,
+              messages: [{ role: 'user', content: `提訴議題：${question}` }]
+            })
+          }, 25000);
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err?.error?.message || `Claude HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          const v = parseSingleVoteJson(data?.content?.[0]?.text || '');
+          v.engine = cfg.label;
+          return v;
+        }
+
+        // OpenAI-compatible protocol (OpenAI, DeepSeek, Groq, Grok, OpenRouter, Mistral, Custom)
+        const res = await fetchWithTimeout(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cfg.key}` },
+          body: JSON.stringify({
+            model: cfg.model,
+            messages: [
+              { role: 'system', content: sys },
+              { role: 'user', content: `提訴議題：${question}` }
+            ]
+          })
+        }, 25000);
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err?.error?.message || `${cfg.label} HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const v = parseSingleVoteJson(data?.choices?.[0]?.message?.content || '');
+        v.engine = cfg.label;
+        return v;
+      }
+
+      async function queryMultiAIMAGI(question) {
+        const sim = simulateMAGI(question);
+        const cfgs = {
+          melchior: getEffectiveCoreConfig('melchior'),
+          balthasar: getEffectiveCoreConfig('balthasar'),
+          casper: getEffectiveCoreConfig('casper')
+        };
+
+        // Fast path: if all 3 cores resolve to the exact same Gemini key & model, make 1 unified structured call
+        if (
+          cfgs.melchior.protocol === 'gemini' &&
+          cfgs.balthasar.protocol === 'gemini' &&
+          cfgs.casper.protocol === 'gemini' &&
+          cfgs.melchior.key === cfgs.balthasar.key &&
+          cfgs.melchior.key === cfgs.casper.key &&
+          cfgs.melchior.model === cfgs.balthasar.model &&
+          cfgs.melchior.model === cfgs.casper.model
+        ) {
+          const gAll = await queryAllThreeGemini(cfgs.melchior, question);
+          return { result: gAll, sourceLabel: 'GEMINI' };
+        }
+
+        // Parallel independent calls for each core's custom AI vendor!
+        const callCore = (u) => {
+          if (cfgs[u].provider === 'sim') return Promise.resolve(Object.assign({}, sim[u], { engine: 'SIM' }));
+          return querySingleCoreAI(u, cfgs[u], question).catch((e) => ({ _err: `${cfgs[u].label}: ${e.message}` }));
+        };
+
+        const [rM, rB, rC] = await Promise.all([callCore('melchior'), callCore('balthasar'), callCore('casper')]);
+        const rawMap = { melchior: rM, balthasar: rB, casper: rC };
+        const errs = [];
+        const resolved = {};
+
+        ['melchior', 'balthasar', 'casper'].forEach((u) => {
+          if (rawMap[u] && !rawMap[u]._err) {
+            resolved[u] = rawMap[u];
+          } else {
+            if (rawMap[u] && rawMap[u]._err) errs.push(rawMap[u]._err);
+            resolved[u] = Object.assign({}, sim[u], { engine: 'SIM' });
+          }
+        });
+
+        if (errs.length) {
+          showToast(`部分 AI 連線異常（${errs.join('；')}），已自動備援`, 'error');
+        }
+
+        const enginesUsed = Array.from(new Set(['melchior', 'balthasar', 'casper'].map((u) => resolved[u].engine)));
+        const appCnt = ['melchior', 'balthasar', 'casper'].filter((u) => resolved[u].vote === 'APPROVE').length;
+        const synthesis = `跨模型三核心表決完成（${enginesUsed.join(' + ')}），最終以 ${appCnt}:${3 - appCnt} ${appCnt >= 2 ? '承認通過' : '否決駁回'}。`;
+
+        return {
+          result: { melchior: resolved.melchior, balthasar: resolved.balthasar, casper: resolved.casper, synthesis },
+          sourceLabel: enginesUsed.join('+')
+        };
+      }
+
+      // ---------- Offline Simulation ----------
+      function simulateMAGI(question) {
+        const q = question.trim();
+        let hash = 0;
+        for (let i = 0; i < q.length; i++) {
+          hash = ((hash << 5) - hash) + q.charCodeAt(i);
+          hash |= 0;
+        }
+        const seed = Math.abs(hash);
+
+        if (/熬夜|睡|通宵|電動|遊戲/.test(q)) {
+          return {
+            melchior: { vote: 'REJECT', confidence: 91, reason: '睡眠不足會使隔日專注力與決策效率下降逾 30%，從投入產出比分析，現在就寢是最佳解。' },
+            balthasar: { vote: 'REJECT', confidence: 96, reason: '身體修復與長期健康不能透支。請立刻關機休息，明天還有更重要的事等著你。' },
+            casper: { vote: 'APPROVE', confidence: 79, reason: '難得的深夜自由時光就是為了釋放壓力！只要設好停損鬧鐘，再玩一局讓自己開心沒什麼不對。' },
+            synthesis: '多數決否決（2:1）：理性與健康面壓倒性反對熬夜，建議收尾後立即就寢。'
+          };
+        }
+        if (/投資|ETF|股票|理財|現金|存款/.test(q)) {
+          return {
+            melchior: { vote: 'APPROVE', confidence: 88, reason: '長期定期定額可平滑進場成本並參與市場複利，前提是已保留至少 3 至 6 個月緊急預備金。' },
+            balthasar: { vote: 'REJECT', confidence: 76, reason: '近期市場波動仍大，若這筆資金在半年內可能動用，保留高流動性現金能確保生活零風險。' },
+            casper: { vote: 'APPROVE', confidence: 82, reason: '與其看著現金被通膨慢慢吃掉，不如採取行動讓資產替自己工作，跨出第一步更有掌控感。' },
+            synthesis: '多數決可決（2:1）：建議先確認緊急預備金無虞，再分批定期定額投入，兼顧成長與安全。'
+          };
+        }
+        if (/買|花錢|升級|顯卡|電腦|配備|外送|宵夜|吃/.test(q)) {
+          return {
+            melchior: { vote: 'APPROVE', confidence: 81, reason: '若新工具或選擇能直接縮短作業時間或提升日常效率，攤提至使用週期後的邊際效益為正。' },
+            balthasar: { vote: 'REJECT', confidence: 86, reason: '先檢視本月預算餘額與必要性，避免因一時衝動造成後續現金流壓力，建議冷靜 48 小時。' },
+            casper: { vote: 'APPROVE', confidence: 92, reason: '早買早享受！如果這件事能顯著提升你的幸福感與動力，在可負擔範圍內就值得果斷執行。' },
+            synthesis: '多數決可決（2:1）：效能與情緒價值皆支持執行，但請遵守預算上限以滿足風控條件。'
+          };
+        }
+
+        const mApprove = (seed % 3) !== 0;
+        const bApprove = ((seed >> 2) % 3) === 0;
+        const cApprove = ((seed >> 4) % 2) === 0;
+        return {
+          melchior: {
+            vote: mApprove ? 'APPROVE' : 'REJECT',
+            confidence: 74 + (seed % 21),
+            reason: mApprove
+              ? `針對「${q.slice(0, 18)}」，就目前條件與預期效益推演，執行後的正向回報大於機會成本，建議推進。`
+              : `針對「${q.slice(0, 18)}」，現階段變數偏多且缺乏明確量化指標，建議先補足關鍵資訊再行決策。`
+          },
+          balthasar: {
+            vote: bApprove ? 'APPROVE' : 'REJECT',
+            confidence: 78 + ((seed >> 1) % 19),
+            reason: bApprove
+              ? '此方案的潛在下檔風險可控，不致影響核心生活與長期目標，在做好備案的前提下予以同意。'
+              : '此舉潛藏不可逆的時間或資源損耗風險，為保護既有成果與身心餘裕，建議採取保守立場。'
+          },
+          casper: {
+            vote: cApprove ? 'APPROVE' : 'REJECT',
+            confidence: 72 + ((seed >> 3) % 24),
+            reason: cApprove
+              ? '直覺告訴我這是值得嘗試的契機！與其原地猶豫留下遺憾，不如順從內心想法勇敢邁出一步。'
+              : '內心隱約有勉強與不協調感，如果這不是你真正渴望的選項，就別為了迎合而點頭。'
+          },
+          synthesis: '（離線模擬結果）在底部 access code: 填入免費 Gemini API Key，即可接入 Gemini 進行深度審議。'
+        };
+      }
+
+      // ---------- Deliberation Sequence ----------
+      function wait(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+
+      async function runDeliberation(question) {
+        const q = question.trim();
+        if (!q) {
+          showToast('請先在 question: 輸入問題', 'error');
+          el.questionInput.focus();
+          return;
+        }
+        if (state.isDeliberating) return;
+
+        // Sync inline access code with Core 1 before running
+        const inlineKey = el.inlineApiKey.value.trim();
+        if (inlineKey !== state.cores.melchior.key) {
+          state.cores.melchior.key = inlineKey;
+          persistAllKeys();
+          syncModeUI();
+        }
+
+        const runId = ++state.deliberationRunId;
+        state.isDeliberating = true;
+        syncMagiReadyBlink();
+        el.btnExecute.disabled = true;
+        el.btnExecute.textContent = '審議中...';
+        if (!document.body.classList.contains('widget-mode')) {
+          el.reportPanel.classList.remove('hidden');
+        }
+        el.verdictPill.classList.add('hidden');
+        el.summaryBox.classList.add('hidden');
+        state.currentQuestion = q;
+        el.currentTopicText.textContent = q;
+
+        const currentCaseNum = state.caseCounter;
+        const caseTag = `CASE_${String(currentCaseNum).padStart(3, '0')}`;
+        updateLeftTelemetry(currentCaseNum, caseTag, 'VOTING', 'AAA');
+        sfxStartDeliberation();
+        setStatusBox('thinking');
+
+        UNITS.forEach((u) => {
+          setUnitState(u, 'thinking', '', '正在進行神經網路人格審議...');
+        });
+
+        // Strict 1 -> 2 -> 3 order: MELCHIOR-1 -> BALTHASAR-2 -> CASPER-3
+        const remainingUnits = ['melchior', 'balthasar', 'casper'];
+        startThinkingScan(remainingUnits, true);
+
+        let result = null;
+        let sourceLabel = 'SIM';
+        try {
+          if (getActiveEngines().length > 0) {
+            const [multiRes] = await Promise.all([queryMultiAIMAGI(q), wait(780)]);
+            result = multiRes.result;
+            sourceLabel = multiRes.sourceLabel;
+          } else {
+            await wait(820);
+            result = simulateMAGI(q);
+            UNITS.forEach((u) => { result[u].engine = 'SIM'; });
+          }
+        } catch (err) {
+          showToast(`AI 連線失敗（${err.message}），已切換離線模擬`, 'error');
+          await wait(400);
+          result = simulateMAGI(q);
+          UNITS.forEach((u) => { result[u].engine = 'SIM'; });
+        }
+
+        UNITS.forEach((u) => {
+          const engEl = document.getElementById(`engine-${u}`);
+          if (engEl && result[u] && result[u].engine) engEl.textContent = result[u].engine;
+        });
+
+        if (state.deliberationRunId !== runId) return;
+
+        const mVote = result.melchior.vote;
+        const bVote = result.balthasar.vote;
+        const isSplitTie = mVote !== bVote;
+        const triggerReversal = isSplitTie || Math.random() < 0.35;
+
+        // Strict 1 -> 2 -> 3 sequential erosion: MELCHIOR-1 -> BALTHASAR-2 -> CASPER-3
+        const revealOrder = ['melchior', 'balthasar', 'casper'];
+        for (let i = 0; i < revealOrder.length; i++) {
+          const unit = revealOrder[i];
+          const idx = remainingUnits.indexOf(unit);
+          if (idx !== -1) remainingUnits.splice(idx, 1);
+
+          if (i === 2) {
+            setStatusBox('final_stage');
+            await wait(460);
+          } else {
+            await wait(i === 0 ? 200 : 260);
+          }
+          if (state.deliberationRunId !== runId) return;
+
+          if (remainingUnits.length > 0) startThinkingScan(remainingUnits, false);
+          else stopThinkingScan();
+
+          const uData = result[unit];
+          const isApprove = uData.vote === 'APPROVE';
+          const ok = await animateUnitCellsSweep(
+            unit,
+            isApprove,
+            {
+              baseDelay: i === 2 ? 26 : 20,
+              slowTail: i === 2,
+              doReversal: i === 2 && triggerReversal
+            },
+            runId
+          );
+          if (!ok) return;
+
+          setUnitState(unit, uData.vote, String(uData.confidence), uData.reason, false);
+          sfxUnitResolve(isApprove);
+        }
+
+        stopThinkingScan();
+
+        const approveCount = UNITS.filter((u) => result[u].vote === 'APPROVE').length;
+        const rejectCount = 3 - approveCount;
+        const finalApproved = approveCount >= 2;
+
+        await wait(360);
+        if (state.deliberationRunId !== runId) return;
+        const finalExMode = sourceLabel.length > 10 ? 'MULTI_AI' : sourceLabel;
+        const finalPriority = (approveCount === 3 || rejectCount === 3) ? 'AAA' : 'AA';
+        updateLeftTelemetry(currentCaseNum, caseTag, finalExMode, finalPriority);
+        renderFinalVerdict(finalApproved, approveCount, rejectCount, result.synthesis, triggerReversal, true);
+        sfxFinalVerdict(finalApproved);
+
+        const record = {
+          id: Date.now(),
+          caseNum: currentCaseNum,
+          exMode: finalExMode,
+          priority: finalPriority,
+          time: new Date().toLocaleString('zh-TW', { hour12: false }),
+          question: q,
+          source: sourceLabel,
+          approved: finalApproved,
+          approveCount,
+          rejectCount,
+          result
+        };
+        state.caseCounter = currentCaseNum + 1;
+        safeSet(STORAGE_KEYS.CASE_NUM, String(state.caseCounter));
+
+        state.history.unshift(record);
+        if (state.history.length > 30) state.history.pop();
+        safeSet(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+        syncModeUI();
+
+        state.isDeliberating = false;
+        el.btnExecute.disabled = false;
+        el.btnExecute.textContent = '提訴決議';
+        syncMagiReadyBlink();
+      }
+
+      function renderFinalVerdict(finalApproved, approveCount, rejectCount, synthesis, wasReversal, showOverlay) {
+        const isUnanimous = approveCount === 3 || rejectCount === 3;
+        if (finalApproved) {
+          setStatusBox('approve');
+        } else {
+          setStatusBox(isUnanimous ? 'reject_all' : 'reject');
+        }
+
+        let stampTitle = '提案駁回';
+        let stampSub = `PROPOSAL REJECTED // VOTE ${approveCount} : ${rejectCount}`;
+        let pillLabel = `駁回 (${approveCount}:${rejectCount})`;
+
+        if (finalApproved) {
+          if (wasReversal) {
+            stampTitle = '逆轉承認';
+            stampSub = `REVERSAL APPROVED // VOTE ${approveCount} : ${rejectCount}`;
+            pillLabel = `逆轉承認 (${approveCount}:${rejectCount})`;
+          } else if (isUnanimous) {
+            stampTitle = '承認';
+            stampSub = `UNANIMOUS APPROVAL // VOTE ${approveCount} : ${rejectCount}`;
+            pillLabel = `全票承認 (${approveCount}:${rejectCount})`;
+          } else {
+            stampTitle = '承認';
+            stampSub = `MAJORITY APPROVED // VOTE ${approveCount} : ${rejectCount}`;
+            pillLabel = `承認 (${approveCount}:${rejectCount})`;
+          }
+        } else {
+          if (wasReversal) {
+            stampTitle = '逆轉拒絕';
+            stampSub = `REVERSAL REJECTED // VOTE ${approveCount} : ${rejectCount}`;
+            pillLabel = `逆轉拒絕 (${approveCount}:${rejectCount})`;
+          } else if (isUnanimous) {
+            stampTitle = '全面拒絕';
+            stampSub = `ABSOLUTE REJECTION // VOTE ${approveCount} : ${rejectCount}`;
+            pillLabel = `全面拒絕 (${approveCount}:${rejectCount})`;
+          } else {
+            stampTitle = '提案駁回';
+            stampSub = `PROPOSAL REJECTED // VOTE ${approveCount} : ${rejectCount}`;
+            pillLabel = `提案駁回 (${approveCount}:${rejectCount})`;
+          }
+        }
+
+        el.verdictPill.classList.remove('hidden');
+        if (finalApproved) {
+          el.verdictPill.textContent = pillLabel;
+          el.verdictPill.className = 'font-mono-tech text-xs px-2 py-0.5 border border-[#49b0db] text-[#49b0db] bg-cyan-950/50 font-bold';
+          el.summaryBox.className = 'border-l-4 border-[#49b0db] bg-cyan-950/20 px-3 py-2';
+        } else {
+          el.verdictPill.textContent = pillLabel;
+          el.verdictPill.className = 'font-mono-tech text-xs px-2 py-0.5 border border-red-500 text-red-400 bg-red-950/50 font-bold';
+          el.summaryBox.className = 'border-l-4 border-red-500 bg-red-950/20 px-3 py-2';
+        }
+
+        if (synthesis) {
+          el.summaryText.textContent = synthesis;
+          el.summaryBox.classList.remove('hidden');
+        }
+
+
+      }
+
+      const UNIT_META_INFO = {
+        melchior: { title: 'MELCHIOR・1', role: '科學家核心 // 理性、數據與成本效益分析' },
+        balthasar: { title: 'BALTHASAR・2', role: '母親核心 // 保護、安全邊際與長遠穩健' },
+        casper: { title: 'CASPER・3', role: '女性核心 // 直覺、情感價值與自我實現' }
+      };
+
+      function openUnitDetailModal(unit) {
+        const meta = UNIT_META_INFO[unit];
+        const info = state.unitVerdicts[unit] || { mode: 'idle', confidence: '---', engine: 'SIM', reason: '尚未進行審議。' };
+        const modal = document.getElementById('modal-unit-detail');
+        const card = document.getElementById('unit-detail-card');
+        const stripe = document.getElementById('unit-detail-stripe');
+        const nameEl = document.getElementById('unit-detail-name');
+        const engEl = document.getElementById('unit-detail-engine');
+        const roleEl = document.getElementById('unit-detail-role');
+        const verdictEl = document.getElementById('unit-detail-verdict');
+        const confEl = document.getElementById('unit-detail-conf');
+        const qEl = document.getElementById('unit-detail-question');
+        const reasonEl = document.getElementById('unit-detail-reason');
+
+        nameEl.textContent = meta.title;
+        roleEl.textContent = meta.role;
+        engEl.textContent = info.engine || 'SIM';
+        qEl.textContent = state.currentQuestion || '尚未提訴（待機狀態）';
+        reasonEl.textContent = info.reason || '尚未進行審議。';
+        confEl.textContent = info.confidence === '---' ? '---%' : `${info.confidence}%`;
+
+        if (info.mode === 'APPROVE') {
+          card.className = 'w-full max-w-md bg-[#070605] border-2 border-[#49b0db] shadow-[0_0_32px_rgba(73,176,219,0.45)] overflow-hidden flex flex-col';
+          stripe.className = 'h-3 eva-stripe-blue';
+          verdictEl.textContent = '承認';
+          verdictEl.className = 'font-eva-serif font-black text-2xl tracking-widest text-[#49b0db] mt-0.5';
+        } else if (info.mode === 'REJECT') {
+          card.className = 'w-full max-w-md bg-[#070605] border-2 border-red-500 shadow-[0_0_32px_rgba(220,38,38,0.5)] overflow-hidden flex flex-col';
+          stripe.className = 'h-3 eva-stripe-red';
+          verdictEl.textContent = '否決';
+          verdictEl.className = 'font-eva-serif font-black text-2xl tracking-widest text-red-500 mt-0.5';
+        } else if (info.mode === 'thinking') {
+          card.className = 'w-full max-w-md bg-[#070605] border-2 border-amber-400 shadow-[0_0_32px_rgba(251,191,36,0.35)] overflow-hidden flex flex-col';
+          stripe.className = 'h-3 eva-stripe-blue';
+          verdictEl.textContent = '審議中';
+          verdictEl.className = 'font-eva-serif font-black text-2xl tracking-widest text-amber-300 mt-0.5 animate-eva-blink';
+        } else {
+          card.className = 'w-full max-w-md bg-[#070605] border-2 border-[#ff7a00] shadow-[0_0_32px_rgba(255,122,0,0.35)] overflow-hidden flex flex-col';
+          stripe.className = 'h-3 eva-stripe-blue';
+          verdictEl.textContent = '待機中';
+          verdictEl.className = 'font-eva-serif font-black text-2xl tracking-widest text-[#ff9429] mt-0.5';
+        }
+
+        document.querySelectorAll('.unit-switch-btn').forEach((b) => {
+          const isCur = b.getAttribute('data-switch') === unit;
+          b.classList.toggle('bg-[#ff7a00]', isCur);
+          b.classList.toggle('text-black', isCur);
+          b.classList.toggle('font-bold', isCur);
+        });
+
+        modal.classList.remove('hidden');
+      }
+
+      function selectUnit(unit) {
+        sfxClick();
+        state.selectedUnit = unit;
+        UNITS.forEach((u) => {
+          const g = document.getElementById(`node-${u}`);
+          const c = document.getElementById(`card-${u}`);
+          if (u === unit) {
+            g.classList.add('magi-node-selected');
+            c.classList.add('ring-1', 'ring-orange-300');
+          } else {
+            g.classList.remove('magi-node-selected');
+            c.classList.remove('ring-1', 'ring-orange-300');
+          }
+        });
+        openUnitDetailModal(unit);
+      }
+
+      // ---------- History ----------
+      function renderHistory() {
+        if (!state.history.length) {
+          el.historyList.innerHTML = '<div class="text-xs text-orange-400/60 text-center py-8 font-mono-tech">尚無決議紀錄 // NO ARCHIVES</div>';
+          return;
+        }
+        el.historyList.innerHTML = '';
+        state.history.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left border border-orange-600/40 hover:border-orange-300 bg-black/80 p-2.5 transition flex flex-col gap-1 cursor-pointer';
+          const badgeColor = item.approved ? 'text-[#49b0db] border-[#49b0db]' : 'text-red-400 border-red-500';
+          const verdictLabel = item.approved ? '承認' : '否決';
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono-tech text-[10px] text-orange-400/75">CODE:${String(item.caseNum || 1).padStart(3, '0')} // ${item.time} // ${item.source}</span>
+              <span class="font-mono-tech text-[11px] px-1.5 py-0.5 border ${badgeColor}">${verdictLabel} (${item.approveCount}:${item.rejectCount})</span>
+            </div>
+            <div class="text-xs sm:text-sm text-orange-100 truncate"></div>
+          `;
+          btn.querySelector('div:last-child').textContent = item.question;
+          btn.addEventListener('click', () => {
+            sfxClick();
+            el.reportPanel.classList.remove('hidden');
+            state.currentQuestion = item.question;
+            el.currentTopicText.textContent = item.question;
+            el.questionInput.value = item.question;
+            UNITS.forEach((u) => {
+              const d = item.result[u];
+              setUnitState(u, d.vote, String(d.confidence), d.reason, true);
+            });
+            const recNum = item.caseNum || 1;
+            updateLeftTelemetry(recNum, `CASE_${String(recNum).padStart(3, '0')}`, item.exMode || item.source || 'SIM', item.priority || 'AAA');
+            renderFinalVerdict(item.approved, item.approveCount, item.rejectCount, item.result.synthesis);
+            el.modalHistory.classList.add('hidden');
+          });
+          el.historyList.appendChild(btn);
+        });
+      }
+
+      // ---------- Settings Modal (Customizable 3-Core AI Providers) ----------
+      const CORE_LIST = ['melchior', 'balthasar', 'casper'];
+
+      function persistAllKeys() {
+        safeSet(STORAGE_KEYS.CORES_CFG, JSON.stringify(state.cores));
+        safeSet(STORAGE_KEYS.API_KEY, state.cores.melchior.key || '');
+        safeSet(STORAGE_KEYS.HIDE_ACCESS, String(state.hideAccessRow));
+        safeSet(STORAGE_KEYS.MODE, state.modePref);
+      }
+
+      function syncUrlFieldVisibility(unit) {
+        const provEl = document.getElementById(`prov-${unit}`);
+        const urlEl = document.getElementById(`url-${unit}`);
+        if (!provEl || !urlEl) return;
+        urlEl.classList.toggle('hidden', provEl.value !== 'custom');
+      }
+
+      function openSettings() {
+        sfxClick();
+        CORE_LIST.forEach((u) => {
+          const c = state.cores[u];
+          const provEl = document.getElementById(`prov-${u}`);
+          const modelEl = document.getElementById(`model-${u}`);
+          const keyEl = document.getElementById(`key-${u}`);
+          const urlEl = document.getElementById(`url-${u}`);
+          if (provEl) provEl.value = c.provider;
+          if (modelEl) modelEl.value = c.model;
+          if (keyEl) keyEl.value = c.key;
+          if (urlEl) urlEl.value = c.url;
+          syncUrlFieldVisibility(u);
+        });
+        el.chkHideAccess.checked = state.hideAccessRow;
+        el.selectMode.value = state.modePref;
+        el.modalSettings.classList.remove('hidden');
+      }
+
+      function setTestStatus(boxId, kind, msg) {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        box.classList.remove('hidden');
+        if (kind === 'loading') {
+          box.className = 'font-mono-tech text-[11px] px-2 py-1 border border-amber-500/70 bg-amber-950/30 text-amber-300';
+        } else if (kind === 'ok') {
+          box.className = 'font-mono-tech text-[11px] px-2 py-1 border border-emerald-400 bg-emerald-950/35 text-emerald-300';
+        } else {
+          box.className = 'font-mono-tech text-[11px] px-2 py-1 border border-red-500 bg-red-950/35 text-red-300';
+        }
+        box.textContent = msg;
+      }
+
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs || 12000);
+        try {
+          return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      CORE_LIST.forEach((u) => {
+        const provEl = document.getElementById(`prov-${u}`);
+        const modelEl = document.getElementById(`model-${u}`);
+        const keyEl = document.getElementById(`key-${u}`);
+        const urlEl = document.getElementById(`url-${u}`);
+        const testBtn = document.getElementById(`btn-test-${u}`);
+        const statusId = `status-test-${u}`;
+
+        if (provEl) {
+          provEl.addEventListener('change', () => {
+            const p = PROVIDER_PRESETS[provEl.value];
+            if (p) {
+              if (modelEl) modelEl.value = p.model;
+              if (urlEl) urlEl.value = p.url;
+            }
+            syncUrlFieldVisibility(u);
+          });
+        }
+
+        if (testBtn) {
+          testBtn.addEventListener('click', async () => {
+            sfxClick();
+            const prov = provEl.value;
+            const preset = PROVIDER_PRESETS[prov] || PROVIDER_PRESETS.custom;
+            if (prov === 'sim') {
+              setTestStatus(statusId, 'ok', '✅ 此核心設定為離線模擬模式（無需金鑰）');
+              return;
+            }
+            const key = keyEl.value.trim();
+            const model = (modelEl.value.trim() || preset.model);
+            const url = (urlEl.value.trim() || preset.url);
+            if (!key) {
+              setTestStatus(statusId, 'err', `❌ 請先貼上 ${preset.label} API Key`);
+              showToast(`請先輸入 ${preset.label} API Key`, 'error');
+              return;
+            }
+
+            testBtn.disabled = true;
+            testBtn.textContent = '測試中...';
+            setTestStatus(statusId, 'loading', `⏳ 正在測試 ${preset.label} (${model}) 連線...`);
+
+            try {
+              let res;
+              if (preset.protocol === 'gemini') {
+                res = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+                  body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Reply OK only.' }] }] })
+                }, 12000);
+              } else if (preset.protocol === 'claude') {
+                res = await fetchWithTimeout('https://api.anthropic.com/v1/messages', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': key,
+                    'anthropic-version': '2023-06-01',
+                    'anthropic-dangerous-direct-browser-access': 'true'
+                  },
+                  body: JSON.stringify({ model, max_tokens: 10, messages: [{ role: 'user', content: 'Reply OK' }] })
+                }, 12000);
+              } else {
+                res = await fetchWithTimeout(url, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+                  body: JSON.stringify({ model, messages: [{ role: 'user', content: 'Reply OK' }], max_tokens: 10 })
+                }, 12000);
+              }
+              if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                throw new Error(err?.error?.message || `HTTP ${res.status}`);
+              }
+              setTestStatus(statusId, 'ok', `✅ 連線成功！${preset.label} (${model}) 運作正常`);
+              showToast(`連線成功！${preset.label} 運作正常`, 'success');
+            } catch (err) {
+              const msg = err.name === 'AbortError' ? '連線逾時（請檢查網路或網址）' : err.message;
+              setTestStatus(statusId, 'err', `❌ 連線失敗：${msg}`);
+              showToast(`連線失敗：${msg}`, 'error');
+            } finally {
+              testBtn.disabled = false;
+              testBtn.textContent = '測試連線';
+            }
+          });
+        }
+      });
+
+      let keySaveTimer = null;
+      el.inlineApiKey.addEventListener('input', () => {
+        clearTimeout(keySaveTimer);
+        keySaveTimer = setTimeout(() => {
+          state.cores.melchior.key = el.inlineApiKey.value.trim();
+          persistAllKeys();
+          syncModeUI();
+        }, 350);
+      });
+      el.inlineApiKey.addEventListener('change', () => {
+        state.cores.melchior.key = el.inlineApiKey.value.trim();
+        persistAllKeys();
+        syncModeUI();
+        showToast(state.cores.melchior.key ? '核心 ① 金鑰已自動永久儲存' : '已清空核心 ① 金鑰', 'info');
+      });
+
+      el.btnSaveSettings.addEventListener('click', () => {
+        sfxClick();
+        CORE_LIST.forEach((u) => {
+          const prov = document.getElementById(`prov-${u}`).value;
+          const preset = PROVIDER_PRESETS[prov] || PROVIDER_PRESETS.custom;
+          state.cores[u] = {
+            provider: prov,
+            model: document.getElementById(`model-${u}`).value.trim() || preset.model,
+            key: document.getElementById(`key-${u}`).value.trim(),
+            url: document.getElementById(`url-${u}`).value.trim() || preset.url
+          };
+        });
+        state.hideAccessRow = el.chkHideAccess.checked;
+        state.modePref = el.selectMode.value;
+        persistAllKeys();
+        syncModeUI();
+        el.modalSettings.classList.add('hidden');
+        const active = getActiveEngines();
+        showToast(active.length ? `已永久儲存！目前啟用：${active.join(' + ')}` : '已儲存設定（離線模擬模式）', 'success');
+      });
+
+      el.btnClearKey.addEventListener('click', () => {
+        sfxClick();
+        CORE_LIST.forEach((u) => {
+          state.cores[u].key = '';
+          const kEl = document.getElementById(`key-${u}`);
+          if (kEl) kEl.value = '';
+        });
+        state.hideAccessRow = false;
+        el.inlineApiKey.value = '';
+        el.chkHideAccess.checked = false;
+        persistAllKeys();
+        syncModeUI();
+        showToast('已清除本機儲存的所有 AI 金鑰', 'info');
+      });
+
+      el.btnExportKeys.addEventListener('click', () => {
+        sfxClick();
+        const exportCores = {};
+        CORE_LIST.forEach((u) => {
+          const prov = document.getElementById(`prov-${u}`).value;
+          const preset = PROVIDER_PRESETS[prov] || PROVIDER_PRESETS.custom;
+          exportCores[u] = {
+            provider: prov,
+            model: document.getElementById(`model-${u}`).value.trim() || preset.model,
+            key: document.getElementById(`key-${u}`).value.trim(),
+            url: document.getElementById(`url-${u}`).value.trim() || preset.url
+          };
+        });
+        const payload = { cores: exportCores, hideAccessRow: el.chkHideAccess.checked, modePref: el.selectMode.value };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'magi_keys_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('已匯出 magi_keys_backup.json，請妥善保管', 'success');
+      });
+
+      el.btnImportKeys.addEventListener('click', () => {
+        sfxClick();
+        el.fileImportKeys.click();
+      });
+
+      el.fileImportKeys.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const cfg = JSON.parse(String(reader.result || '{}'));
+            if (cfg.cores && typeof cfg.cores === 'object') {
+              CORE_LIST.forEach((u) => {
+                if (cfg.cores[u]) {
+                  const p = PROVIDER_PRESETS[cfg.cores[u].provider] ? cfg.cores[u].provider : DEFAULT_CORES[u].provider;
+                  state.cores[u] = {
+                    provider: p,
+                    model: String(cfg.cores[u].model || PROVIDER_PRESETS[p].model),
+                    key: String(cfg.cores[u].key || ''),
+                    url: String(cfg.cores[u].url || PROVIDER_PRESETS[p].url)
+                  };
+                }
+              });
+            }
+            if (typeof cfg.hideAccessRow === 'boolean') state.hideAccessRow = cfg.hideAccessRow;
+            if (typeof cfg.modePref === 'string') state.modePref = cfg.modePref;
+            persistAllKeys();
+            syncModeUI();
+            openSettings();
+            showToast('已成功匯入並儲存所有自訂 AI 設定！', 'success');
+          } catch (err) {
+            showToast('金鑰檔格式錯誤，無法匯入', 'error');
+          }
+          el.fileImportKeys.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      if (el.btnSettingsAlt) el.btnSettingsAlt.addEventListener('click', openSettings);
+
+      // Single-Core Detail Modal Listeners
+      const modalUnitDetail = document.getElementById('modal-unit-detail');
+      const closeUnitDetail = document.getElementById('close-unit-detail');
+      const btnUnitDetailOk = document.getElementById('btn-unit-detail-ok');
+      if (closeUnitDetail) closeUnitDetail.addEventListener('click', () => { sfxClick(); modalUnitDetail.classList.add('hidden'); });
+      if (btnUnitDetailOk) btnUnitDetailOk.addEventListener('click', () => { sfxClick(); modalUnitDetail.classList.add('hidden'); });
+      if (modalUnitDetail) modalUnitDetail.addEventListener('click', (e) => { if (e.target === modalUnitDetail) modalUnitDetail.classList.add('hidden'); });
+      document.querySelectorAll('.unit-switch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-switch');
+          if (target) { sfxClick(); openUnitDetailModal(target); }
+        });
+      });
+
+      // ---------- Listeners ----------
+      const magiCenterTrigger = document.getElementById('magi-center-trigger');
+
+      function syncMagiReadyBlink() {
+        if (!magiCenterTrigger) return;
+        const hasText = el.questionInput.value.trim().length > 0;
+        const ready = hasText && !state.isDeliberating;
+        magiCenterTrigger.classList.toggle('magi-ready-blink', ready);
+      }
+
+      el.questionInput.addEventListener('input', syncMagiReadyBlink);
+      el.questionInput.addEventListener('change', syncMagiReadyBlink);
+
+      if (magiCenterTrigger) {
+        magiCenterTrigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.isDeliberating) return;
+          if (el.questionInput.value.trim().length > 0) {
+            runDeliberation(el.questionInput.value);
+          } else {
+            sfxClick();
+            el.questionInput.focus();
+            showToast('請先輸入問題，再點擊中央 MAGI 開始表決', 'info');
+          }
+        });
+      }
+
+      el.btnExecute.addEventListener('click', () => runDeliberation(el.questionInput.value));
+      el.questionInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); runDeliberation(el.questionInput.value); }
+      });
+
+      UNITS.forEach((u) => {
+        document.getElementById(`node-${u}`).addEventListener('click', (e) => { e.stopPropagation(); selectUnit(u); });
+        document.getElementById(`card-${u}`).addEventListener('click', (e) => { e.stopPropagation(); selectUnit(u); });
+      });
+
+      el.svgStatusBox.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sfxClick();
+        el.reportPanel.classList.toggle('hidden');
+      });
+
+      // In Widget Mode, tapping any blank area focuses the question input immediately for effortless typing
+      document.getElementById('app-shell').addEventListener('click', (e) => {
+        if (!document.body.classList.contains('widget-mode')) return;
+        const target = e.target;
+        if (!target || typeof target.closest !== 'function') return;
+        if (target.closest('button, input, select, a, label, [id^="node-"], #svg-status-box, #magi-center-trigger, #report-panel')) return;
+        if (!el.modalSettings.classList.contains('hidden') || !el.modalInstall.classList.contains('hidden') || !el.modalHistory.classList.contains('hidden')) return;
+        const unitModal = document.getElementById('modal-unit-detail');
+        if (unitModal && !unitModal.classList.contains('hidden')) return;
+
+        el.questionInput.focus();
+        el.questionInput.classList.remove('input-focus-pulse');
+        void el.questionInput.offsetWidth;
+        el.questionInput.classList.add('input-focus-pulse');
+      });
+      el.btnToggleReport.addEventListener('click', () => {
+        sfxClick();
+        el.reportPanel.classList.toggle('hidden');
+      });
+      el.btnCloseReport.addEventListener('click', () => {
+        sfxClick();
+        el.reportPanel.classList.add('hidden');
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        sfxClick();
+        el.questionInput.value = '';
+        resetBoard();
+        syncMagiReadyBlink();
+      });
+
+      function toggleSound() {
+        state.soundEnabled = !state.soundEnabled;
+        safeSet(STORAGE_KEYS.SOUND, String(state.soundEnabled));
+        syncModeUI();
+        if (state.soundEnabled) sfxClick();
+        showToast(state.soundEnabled ? '音效已開啟' : '音效已靜音', 'info');
+      }
+      el.btnSound.addEventListener('click', toggleSound);
+      const btnSoundDesktop = document.getElementById('btn-sound-desktop');
+      if (btnSoundDesktop) btnSoundDesktop.addEventListener('click', toggleSound);
+
+      el.btnSettings.addEventListener('click', openSettings);
+      el.closeSettings.addEventListener('click', () => { sfxClick(); el.modalSettings.classList.add('hidden'); });
+      el.modalSettings.addEventListener('click', (e) => { if (e.target === el.modalSettings) el.modalSettings.classList.add('hidden'); });
+
+      el.btnInstall.addEventListener('click', () => { sfxClick(); el.modalInstall.classList.remove('hidden'); });
+      el.closeInstall.addEventListener('click', () => { sfxClick(); el.modalInstall.classList.add('hidden'); });
+      el.btnInstallOk.addEventListener('click', () => { sfxClick(); el.modalInstall.classList.add('hidden'); });
+      el.modalInstall.addEventListener('click', (e) => { if (e.target === el.modalInstall) el.modalInstall.classList.add('hidden'); });
+
+      el.btnHistory.addEventListener('click', () => {
+        sfxClick();
+        renderHistory();
+        el.modalHistory.classList.remove('hidden');
+      });
+      el.closeHistory.addEventListener('click', () => { sfxClick(); el.modalHistory.classList.add('hidden'); });
+      el.modalHistory.addEventListener('click', (e) => { if (e.target === el.modalHistory) el.modalHistory.classList.add('hidden'); });
+
+      el.btnClearHistory.addEventListener('click', () => {
+        sfxClick();
+        state.history = [];
+        state.caseCounter = 1;
+        safeSet(STORAGE_KEYS.HISTORY, '[]');
+        safeSet(STORAGE_KEYS.CASE_NUM, '1');
+        updateLeftTelemetry(1, 'MAGI_SYS', 'OFF', 'AAA');
+        renderHistory();
+        syncModeUI();
+        showToast('已清空決議歷史紀錄並重置編號至 001', 'info');
+      });
+
+      // Widget Mode (?widget=1 or manual toggle)
+      function setWidgetMode(enabled) {
+        document.body.classList.toggle('widget-mode', Boolean(enabled));
+      }
+
+      el.btnWidgetMode.addEventListener('click', () => {
+        sfxClick();
+        setWidgetMode(true);
+        showToast('已切換為 Widget 精簡模式（點右下角 ⤢ 可還原）', 'info');
+      });
+
+      el.btnExitWidget.addEventListener('click', () => {
+        sfxClick();
+        setWidgetMode(false);
+      });
+
+      const btnDownloadHtml = document.getElementById('btn-download-html');
+      const btnCopyWidgetUrl = document.getElementById('btn-copy-widget-url');
+
+      if (btnDownloadHtml) {
+        btnDownloadHtml.addEventListener('click', () => {
+          sfxClick();
+          try {
+            const htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            showToast('已下載 index.html，可直接拖曳至 Netlify Drop 上線', 'success');
+          } catch (e) {
+            showToast('下載失敗，請直接從聊天室下載 magi_android_pwa.zip', 'error');
+          }
+        });
+      }
+
+      if (btnCopyWidgetUrl) {
+        btnCopyWidgetUrl.addEventListener('click', async () => {
+          sfxClick();
+          const base = window.location.href.split('?')[0];
+          const widgetUrl = base.startsWith('http') ? `${base}?widget=1` : 'https://你的網址/?widget=1';
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(widgetUrl);
+            } else {
+              const ta = document.createElement('textarea');
+              ta.value = widgetUrl;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+            }
+            showToast(`已複製：${widgetUrl}`, 'success');
+          } catch (e) {
+            showToast('請手動在網址後加上 ?widget=1', 'info');
+          }
+        });
+      }
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('widget') === '1' || window.innerHeight < 420) {
+          setWidgetMode(true);
+        }
+        const urlKey = params.get('key');
+        if (urlKey && urlKey.trim().length > 10) {
+          state.cores.melchior.key = urlKey.trim();
+          persistAllKeys();
+        }
+      } catch (e) { /* ignore */ }
+
+      // Automatic OTA Update Check (PWA / Hosted WebView): pulls new version without reinstalling!
+      try {
+        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+            reg.update().catch(() => {});
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') reg.update().catch(() => {});
+            });
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  showToast('偵測到 MAGI 新版本，正在自動更新...', 'success');
+                  setTimeout(() => window.location.reload(), 900);
+                }
+              });
+            });
+          }).catch(() => {});
+        }
+      } catch (e) { /* ignore */ }
+
+      // Live Device Battery / Power Supply Telemetry (Fallback: EXTERNAL 100% 電力充足)
+      function renderPowerStatus(levelRatio, charging) {
+        const pct = Math.max(0, Math.min(100, Math.round(levelRatio * 100)));
+        const pctEl = document.getElementById('power-pct');
+        const txtEl = document.getElementById('power-status-text');
+        const srcEl = document.getElementById('power-source-label');
+        const segs = document.querySelectorAll('#power-gauge .power-seg');
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (srcEl) srcEl.textContent = charging ? 'EXTERNAL' : 'INTERNAL';
+        if (txtEl) {
+          if (pct <= 20 && !charging) {
+            txtEl.textContent = '電力低下';
+            txtEl.className = 'font-eva-serif font-black text-red-500 text-[10px] sm:text-xs tracking-wider whitespace-nowrap animate-eva-blink';
+          } else if (charging) {
+            txtEl.textContent = '外部供電';
+            txtEl.className = 'font-eva-serif font-black text-[#49b0db] text-[10px] sm:text-xs tracking-wider whitespace-nowrap';
+          } else {
+            txtEl.textContent = '電力充足';
+            txtEl.className = 'font-eva-serif font-black text-[#ff7a00] text-[10px] sm:text-xs tracking-wider whitespace-nowrap';
+          }
+        }
+        const activeCount = Math.ceil(pct / 20);
+        segs.forEach((seg, idx) => {
+          seg.classList.remove('seg-off', 'seg-low');
+          if (idx >= activeCount) seg.classList.add('seg-off');
+          else if (pct <= 20 && !charging) seg.classList.add('seg-low');
+        });
+      }
+
+      try {
+        if (navigator.getBattery) {
+          navigator.getBattery().then((bat) => {
+            const syncBat = () => renderPowerStatus(bat.level, bat.charging);
+            syncBat();
+            bat.addEventListener('levelchange', syncBat);
+            bat.addEventListener('chargingchange', syncBat);
+          }).catch(() => renderPowerStatus(1, false));
+        } else {
+          renderPowerStatus(1, false);
+        }
+      } catch (e) {
+        renderPowerStatus(1, false);
+      }
+
+      // Init
+      initMagiCells();
+      updateLeftTelemetry(state.caseCounter, 'MAGI_SYS', 'OFF', 'AAA');
+      syncModeUI();
+    })();
+  </script>
+</body>
+</html>
