@@ -1,0 +1,27 @@
+========================================================
+NERV MAGI SYSTEM — 全平台（Android / iOS / Windows / macOS）使用指南
+========================================================
+
+這是一套標準跨平台 PWA 應用程式包（含離線快取、專屬圖示、三核心自訂 AI 廠商與小工具模式），
+完全免費、無任何 .bat/.vbs 腳本，不會被 Windows 防毒軟體封鎖。
+
+【方式 A：電腦本機免上線直接開啟】
+- Windows / macOS：解壓縮後直接點兩下 index.html 即可馬上使用。
+
+【方式 B：30 秒免費上線 → 全平台一鍵安裝成獨立 APP（最推薦）】
+1. 解壓縮出整個 MAGI_System_All_Platforms 資料夾。
+2. 開啟免費託管網站：https://app.netlify.com/drop （或上傳至 GitHub Pages / Cloudflare Pages）。
+3. 把整個資料夾直接拖曳進網頁中，10 秒後就會拿到你的專屬 HTTPS 網址。
+
+拿到網址後，在任何裝置都能安裝成無網址列的獨立 APP：
+- Android 手機：用 Chrome 開啟網址 → 右上角「⋮」→「安裝應用程式」（桌面會出現獨立 MAGI APP）。
+  ※ 若要放 Android 桌面 4x3 小工具：安裝免費 App「AnyWidget」，網址填入「https://你的網址/?widget=1」。
+- iPhone / iPad：用 Safari 開啟網址 → 底部「分享」→「加入主畫面」。
+- Windows 電腦：用 Edge 開啟網址 → 右上角「⋯」→「應用程式」→「將此網站安裝為應用程式」
+  （或 Chrome → 右上角「⋮」→「投放、儲存和分享」→「建立捷徑」並勾選「在視窗中開啟」）。
+- macOS 電腦：用 Safari 開啟網址 →「檔案」→「加入 Dock」（或用 Chrome 安裝應用程式）。
+
+【設定你的三核心 AI 金鑰】
+開啟後點「⚙ 三AI設定」，三個核心皆可自由選擇 Gemini、OpenAI、Claude、DeepSeek、Groq、Grok、
+Mistral、OpenRouter 或自訂廠商；填好按「💾 永久儲存」後會記在本機，並可匯出 magi_keys_backup.json
+直接匯入到你的手機或另一台電腦，不用重複輸入。
