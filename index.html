@@ -1826,6 +1826,23 @@
         } catch (e) { return null; }
       }
 
+      // Mobile Web Audio unlocker: ensures AudioContext & silent buffer wake up on very first tap (Android/iOS/WebView)
+      function unlockMobileAudio() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          if (ctx.state === 'suspended') ctx.resume();
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const s = ctx.createBufferSource();
+          s.buffer = buf;
+          s.connect(ctx.destination);
+          s.start(0);
+        } catch (e) {}
+      }
+      ['pointerdown', 'touchstart', 'click'].forEach((evName) => {
+        document.addEventListener(evName, unlockMobileAudio, { passive: true });
+      });
+
       function synthVoice(opts) {
         const ctx = ensureAudio();
         if (!ctx || !masterBus) return;
@@ -2770,24 +2787,37 @@
       }
 
       function speakNERV(text, interrupt, overrideLang) {
-        if (!state.voiceEnabled) return;
+        if (!state.voiceEnabled || !text) return;
+        const lang = overrideLang || state.voiceLang || 'zh-TW';
+        const rate = lang === 'en-US' ? 1.12 : 1.16;
+        // Priority 1: Native Android APK TextToSpeech bridge (Android WebView doesn't implement Web SpeechSynthesis!)
+        if (window.AndroidMagi && typeof window.AndroidMagi.speak === 'function') {
+          try {
+            window.__onNativeTtsDone = null;
+            window.AndroidMagi.speak(String(text), lang, rate, !!interrupt);
+            return;
+          } catch (e) { /* fall back to Web Speech API */ }
+        }
         try {
           if (!('speechSynthesis' in window)) return;
           if (interrupt) window.speechSynthesis.cancel();
-          const lang = overrideLang || state.voiceLang || 'zh-TW';
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = lang;
-          utter.rate = lang === 'en-US' ? 1.12 : 1.16;
+          utter.rate = rate;
           utter.pitch = 1.0;
-          utter.volume = 0.95;
+          utter.volume = 1.0;
           const v = pickVoiceForLang(lang);
           if (v) utter.voice = v;
           if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-              window.speechSynthesis.speak(utter);
+          window.speechSynthesis.speak(utter);
         } catch (e) { /* ignore */ }
       }
 
       function stopNERVSpeech() {
+        window.__onNativeTtsDone = null;
+        if (window.AndroidMagi && typeof window.AndroidMagi.stopSpeak === 'function') {
+          try { window.AndroidMagi.stopSpeak(); } catch (e) {}
+        }
         try {
           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         } catch (e) { /* ignore */ }
@@ -4705,13 +4735,31 @@ ${langRule}
           function speakSelfDestructLine(item, isFinal) {
             if (!state.sdSessionActive || !item) return;
             sub.textContent = item.sub;
-            if (!state.voiceEnabled || !('speechSynthesis' in window)) {
-              // If voice is muted, still advance subtitles smoothly across the 30s countdown
+            const hasNativeTts = !!(window.AndroidMagi && typeof window.AndroidMagi.speak === 'function');
+            if (!state.voiceEnabled || (!hasNativeTts && !('speechSynthesis' in window))) {
               if (!isFinal && paIndex + 1 < paQueue.length) {
                 paIndex++;
                 trackEggTimer(setTimeout(() => speakSelfDestructLine(paQueue[paIndex], false), 5200), false);
               }
               return;
+            }
+            if (hasNativeTts) {
+              duckEggAlarm(true);
+              window.__onNativeTtsDone = () => {
+                duckEggAlarm(false);
+                if (!state.sdSessionActive || isFinal) return;
+                paIndex++;
+                if (paIndex < paQueue.length) {
+                  trackEggTimer(setTimeout(() => speakSelfDestructLine(paQueue[paIndex], false), 180), false);
+                } else if (!finalSpoken && remainMs <= 4200) {
+                  finalSpoken = true;
+                  trackEggTimer(setTimeout(() => speakSelfDestructLine(paFinalLine, true), 200), false);
+                }
+              };
+              try {
+                window.AndroidMagi.speak(item.say, lang, lang === 'en-US' ? 1.12 : 1.14, true);
+                return;
+              } catch (e) { duckEggAlarm(false); }
             }
             try {
               const utter = new SpeechSynthesisUtterance(item.say);
